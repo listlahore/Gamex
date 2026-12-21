@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { getStockStatus, isStockLine, STOCK_OPTIONS } from "@/lib/gamex-commerce";
 
 function normalizeSpecifications(value: string): string {
   return value
@@ -38,6 +39,7 @@ export function SpecificationsTextarea({
   );
 
   return (
+    <>
     <textarea
       ref={textareaRef}
       id={id}
@@ -88,5 +90,26 @@ export function SpecificationsTextarea({
         });
       }}
     />
+    <div className="mt-3 space-y-1">
+      <label htmlFor={`${id}-availability`} className="block text-xs font-semibold text-slate-500">Stock availability (optional)</label>
+      <select
+        id={`${id}-availability`}
+        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+        value={getStockStatus(value.split("\n")) ?? ""}
+        onChange={(event) => {
+          const stock = event.currentTarget.value;
+          setValue((current) => {
+            const lines = current.split("\n").filter((line) => !isStockLine(line));
+            if (stock) lines.push(`Availability: ${stock}`);
+            return normalizeSpecifications(lines.join("\n"));
+          });
+        }}
+      >
+        <option value="">Not confirmed — ask GameX</option>
+        {Object.keys(STOCK_OPTIONS).map((status) => <option key={status} value={status}>{status}</option>)}
+      </select>
+      <p className="text-xs text-slate-500">Update this when stock changes. Unconfirmed availability is not sent to Google.</p>
+    </div>
+    </>
   );
 }
