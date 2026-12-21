@@ -8,6 +8,7 @@ import {
 } from "next/font/google";
 
 import "./globals.css";
+import { merchantReturnPolicy, shippingService } from "@/lib/gamex-commerce";
 
 import {
   Chrome,
@@ -198,7 +199,7 @@ const structuredData = {
   "@graph": [
     {
       "@type":
-        "Organization",
+        "OnlineStore",
 
       "@id":
         `${SITE_URL}/#organization`,
@@ -222,6 +223,8 @@ const structuredData = {
 
       description:
         DEFAULT_SITE_DESCRIPTION,
+      hasMerchantReturnPolicy: merchantReturnPolicy,
+      hasShippingService: shippingService,
     },
 
     {
