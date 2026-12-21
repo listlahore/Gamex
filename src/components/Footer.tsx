@@ -23,6 +23,7 @@ import {
 } from "react-icons/fa6";
 
 import gamexLogo from "@/app/logo.png";
+import { POLICY_PATH, POLICY_URL } from "@/lib/gamex-commerce";
 
 /* =========================================================
    TYPES
@@ -388,10 +389,10 @@ export function Footer({
      LINK SOURCES
      ======================================================= */
 
-  const visibleLinks =
-    links === undefined
-      ? DEFAULT_FOOTER_LINKS
-      : links;
+  const configuredLinks = links ?? DEFAULT_FOOTER_LINKS;
+  const visibleLinks = configuredLinks.some((link) => link.href === POLICY_PATH || link.href === POLICY_URL)
+    ? configuredLinks
+    : [...configuredLinks, { id: "gamex-delivery-returns", label: "Delivery & Returns", href: POLICY_PATH }];
 
   const visibleSocialLinks =
     socialLinks === undefined
