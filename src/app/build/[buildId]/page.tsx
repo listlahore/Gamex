@@ -10,6 +10,8 @@ import { getBuildPath } from "@/lib/catalogue-paths";
 import { relatedCatalogue } from "@/lib/catalogue-order";
 import { galleryImages } from "@/lib/gallery";
 
+import { stockOfferFields } from "@/lib/gamex-commerce";
+
 const SITE_URL = "https://gamex.pk";
 
 export const dynamic = "force-dynamic";
@@ -166,8 +168,10 @@ export default async function BuildPage({
       url: buildUrl,
       priceCurrency: "PKR",
       price: String(build.price),
+      ...stockOfferFields(build.specs, build.badge),
       seller: {
-        "@type": "Organization",
+        "@type": "OnlineStore",
+        "@id": `${SITE_URL}/#organization`,
         name: "GameX",
         url: SITE_URL,
       },
