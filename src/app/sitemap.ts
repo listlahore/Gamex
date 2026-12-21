@@ -14,6 +14,8 @@ import {
   getBuildPath,
 } from "@/lib/catalogue-paths";
 
+import { POLICY_PATH } from "@/lib/gamex-commerce";
+
 const SITE_URL = "https://gamex.pk";
 
 export const dynamic = "force-dynamic";
@@ -213,6 +215,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 0.8,
     },
+
+    { url: `${SITE_URL}${POLICY_PATH}` },
 
     ...categoryUrls,
 
