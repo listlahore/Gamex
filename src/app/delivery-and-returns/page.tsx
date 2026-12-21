@@ -1,0 +1,52 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { POLICY_PATH, RETURN_DAYS, DELIVERY_DAYS } from "@/lib/gamex-commerce";
+
+const description = "GameX Pakistan delivery, shipping charges, return eligibility, seven-day faulty-product return policy and warranty information.";
+
+export const metadata: Metadata = {
+  title: "Delivery & Return Policy",
+  description,
+  alternates: { canonical: POLICY_PATH },
+  openGraph: { type: "website", title: "Delivery & Return Policy | GameX Pakistan", description, url: POLICY_PATH },
+};
+
+export default function DeliveryAndReturnsPage() {
+  return (
+    <main className="min-h-screen bg-white px-5 py-12 font-sans text-slate-800 sm:py-16">
+      <div className="mx-auto max-w-3xl">
+        <Link href="/" className="text-sm font-semibold text-brand hover:underline">← Back to GameX</Link>
+        <h1 className="mt-6 text-3xl font-extrabold text-slate-900 sm:text-4xl">Delivery &amp; Return Policy</h1>
+        <p className="mt-4 text-base leading-7 text-slate-600">
+          Shop gaming PCs, components and accessories with GameX Pakistan. Please review the delivery and return terms before confirming your order.
+        </p>
+        <section className="mt-8 rounded-2xl border border-slate-200 p-5 sm:p-7">
+          <h2 className="text-xl font-bold text-slate-900">Delivery across Pakistan</h2>
+          <dl className="mt-4 space-y-4 text-sm leading-6">
+            <div><dt className="font-bold">Delivery area</dt><dd>All Pakistan.</dd></div>
+            <div><dt className="font-bold">Estimated delivery</dt><dd>{DELIVERY_DAYS}. Delivery may vary by location and courier service.</dd></div>
+            <div><dt className="font-bold">Delivery charges</dt><dd>Charges depend on the destination. Contact GameX to confirm the delivery cost before ordering.</dd></div>
+          </dl>
+        </section>
+        <section className="mt-5 rounded-2xl border border-slate-200 p-5 sm:p-7">
+          <h2 className="text-xl font-bold text-slate-900">{RETURN_DAYS}-day return policy</h2>
+          <dl className="mt-4 space-y-4 text-sm leading-6">
+            <div><dt className="font-bold">Return window</dt><dd>Contact GameX within {RETURN_DAYS} days of delivery if the product is faulty.</dd></div>
+            <div><dt className="font-bold">Eligibility</dt><dd>Returns under this policy are for faulty products only, not change-of-mind purchases.</dd></div>
+            <div><dt className="font-bold">Return delivery charges</dt><dd>GameX pays return shipping for eligible faulty products.</dd></div>
+            <div><dt className="font-bold">Product warranty</dt><dd>Warranty terms vary by product. Confirm the warranty of your chosen item before ordering; the return window does not replace its warranty.</dd></div>
+          </dl>
+          <h3 className="mt-6 text-base font-bold">How to request a return</h3>
+          <ol className="mt-2 list-decimal space-y-2 pl-5 text-sm leading-6">
+            <li>Contact GameX within the return window with your order details and a description of the fault.</li>
+            <li>GameX will review the issue and provide return instructions.</li>
+            <li>Follow the instructions to arrange return delivery.</li>
+          </ol>
+        </section>
+        <p className="mt-6 text-sm leading-6 text-slate-600">
+          If you have a question about shipping, returns or warranty, <Link href="/#contact" className="font-semibold text-brand underline">contact GameX</Link> before ordering.
+        </p>
+      </div>
+    </main>
+  );
+}
