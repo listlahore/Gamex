@@ -174,7 +174,9 @@ const urls=(await site.default()).map(x=>x.url);
 assert.ok(urls.includes(co.POLICY_URL));
 assert.equal(urls.length,new Set(urls).size);
 assert.ok(urls.every(u=>u.startsWith("https://gamex.pk/")));
-const redirects=await source("next.config.ts").default.redirects();
+// Hostinger wraps next.config.ts and moves the original to a sibling file.
+const originalConfig = read("next.config.ts").match(/["']\.\/([a-f0-9]+\.next\.config\.ts)["']/i);
+const redirects=await source(originalConfig?.[1] ?? "next.config.ts").default.redirects();
 assert.ok(redirects.some(r=>r.source==="/delivery-and-returns.html" && r.destination===co.POLICY_URL&&r.permanent));
 assert.ok(redirects.some(r=>r.source==="/:path*"&&r.destination==="https://gamex.pk/:path*"&&r.permanent));
 console.log("PASS: policy, stock, condition, brand, product offers, article canonicals, eight categories, sitemap, redirects.");
