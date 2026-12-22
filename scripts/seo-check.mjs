@@ -91,6 +91,14 @@ for(const slug of ["how-to-keep-gpu-cool-gaming-pc","ultimate-2026-4k-gaming-bui
   assert.equal(JSON.parse(html).mainEntityOfPage,expected);
   assert.equal(JSON.parse(html)["@type"],"BlogPosting");
 }
+fixture.title = "PC advice | Cooling tips | GameX Pakistan";
+const articleParams = {params:Promise.resolve({slug:fixture.slug})};
+const articleMeta = await blog.generateMetadata(articleParams);
+assert.equal(articleMeta.title, "PC advice | Cooling tips");
+assert.equal(articleMeta.openGraph.title, articleMeta.title);
+assert.equal(articleMeta.twitter.title, articleMeta.title);
+const articleScript = (await blog.default(articleParams)).props.children.find(x=>x?.type==="script");
+assert.equal(JSON.parse(articleScript.props.dangerouslySetInnerHTML.__html).headline, articleMeta.title);
 fixture.slug="test-product";
 const product=source("src/app/product/[productId]/page.tsx",mocks);
 const productParams={params:Promise.resolve({productId:fixture.slug})};
@@ -146,7 +154,9 @@ for(const slug of ["motherboard","graphics-cards","ram","case","storage","power-
   fixture.slug=slug;
   const meta=await category.generateMetadata({params:Promise.resolve({slug})});
   assert.equal(meta.alternates.canonical,"/category/"+slug);
-  labels.add(meta.title);
+  assert.equal(meta.title.absolute,meta.openGraph.title);
+  assert.ok(meta.title.absolute.endsWith("in Pakistan | GameX"));
+  labels.add(meta.title.absolute);
 }
 assert.equal(labels.size,8);
 const site=source("src/app/sitemap.ts",mocks);

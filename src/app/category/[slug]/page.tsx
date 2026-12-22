@@ -84,7 +84,7 @@ export async function generateMetadata({
   const canonical = `/category/${category.slug}`;
 
   return {
-    title,
+    title: { absolute: `${title} | GameX` },
     description,
     alternates: {
       canonical,
@@ -94,7 +94,7 @@ export async function generateMetadata({
       locale: "en_PK",
       url: `${SITE_URL}${canonical}`,
       siteName: "GameX Pakistan",
-      title: `${title} | GameX Pakistan`,
+      title: `${title} | GameX`,
       description,
       images: [
         {
@@ -107,7 +107,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: `${title} | GameX Pakistan`,
+      title: `${title} | GameX`,
       description,
       images: ["/icon.png"],
     },

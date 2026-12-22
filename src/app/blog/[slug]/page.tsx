@@ -124,6 +124,11 @@ const getBlogPost = cache(async (slug: string) => {
   );
 });
 
+// The root title template adds the site name. Older posts already contain it.
+function articleTitle(title: string) {
+  return title.replace(/(?:\s*\|\s*GameX(?: Pakistan)?)+\s*$/i, "").trim() || title;
+}
+
 function articleUrl(slug: string) {
   return new URL(`/blog/${encodeURIComponent(slug)}`, "https://gamex.pk").href;
 }
@@ -153,9 +158,10 @@ export async function generateMetadata({
   }
 
   const canonical = articleUrl(post.slug);
+  const title = articleTitle(post.title);
 
   return {
-    title: post.title,
+    title,
     description: post.excerpt,
     alternates: { canonical },
     openGraph: {
@@ -163,15 +169,15 @@ export async function generateMetadata({
       locale: "en_PK",
       siteName: "GameX Pakistan",
       url: canonical,
-      title: post.title,
+      title,
       description: post.excerpt,
       publishedTime: post.publishedAt.toISOString(),
       modifiedTime: post.updatedAt?.toISOString(),
-      images: post.image ? [{ url: post.image, alt: post.title }] : [],
+      images: post.image ? [{ url: post.image, alt: title }] : [],
     },
     twitter: {
       card: "summary_large_image",
-      title: post.title,
+      title,
       description: post.excerpt,
       images: post.image ? [post.image] : [],
     },
@@ -225,13 +231,14 @@ export default async function BlogArticlePage({
      ======================================================= */
 
   const canonical = articleUrl(post.slug);
+  const title = articleTitle(post.title);
   const article = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     "@id": canonical + "#article",
     url: canonical,
     mainEntityOfPage: canonical,
-    headline: post.title,
+    headline: title,
     description: post.excerpt,
     ...(post.image ? { image: [post.image] } : {}),
     datePublished: post.publishedAt.toISOString(),
@@ -558,9 +565,7 @@ export default async function BlogArticlePage({
               lg:text-6xl
             "
           >
-            {
-              post.title
-            }
+            {title}
           </h1>
 
           {/* EXCERPT */}
@@ -692,7 +697,7 @@ export default async function BlogArticlePage({
           {post.image && (
             <Image
               src={post.image}
-              alt={post.title}
+              alt={title}
               fill
               unoptimized
               fetchPriority="high"

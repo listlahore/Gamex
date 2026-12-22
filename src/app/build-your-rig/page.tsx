@@ -51,8 +51,7 @@ export const dynamic =
   "force-dynamic";
 
 export const metadata: Metadata = {
-  title:
-    "Build Your Gaming PC in Pakistan",
+  title: { absolute: "Build Your Gaming PC in Pakistan | GameX" },
 
   description:
     "Build your custom gaming PC with GameX Pakistan. Choose components, calculate your total and request a quotation on WhatsApp.",
