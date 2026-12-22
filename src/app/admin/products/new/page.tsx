@@ -1,3 +1,4 @@
+import { ProductSeoFields } from "@/components/admin/ProductSeoFields";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import {
@@ -337,7 +338,8 @@ export default async function NewProductPage({
           </div>
 
           <div className="w-full min-w-0">
-            <AdditionalImagesEditor />
+            <AdditionalImagesEditor altTexts={{}} />
+            <ProductSeoFields />
           </div>
 
           <div className="mt-7 rounded-xl border border-brand/10 bg-[#f7f9fc] p-5">

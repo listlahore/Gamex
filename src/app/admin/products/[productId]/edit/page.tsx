@@ -1,3 +1,5 @@
+import { ProductSeoFields } from "@/components/admin/ProductSeoFields";
+import { productSeo } from "@/db/schema";
 import type {
 
 
@@ -523,6 +525,9 @@ export default async function EditProductPage({
 
 
 
+
+  const [savedSeo] = await db.select().from(productSeo).where(eq(productSeo.productId, product.id)).limit(1);
+  const seo = savedSeo?.settings;
 
   const [
 
@@ -2456,7 +2461,8 @@ export default async function EditProductPage({
 
 
 
-            <AdditionalImagesEditor
+            <ProductSeoFields seo={seo} slug={product.slug} />
+            <AdditionalImagesEditor altTexts={seo?.galleryAlt ?? {}}
 
 
 

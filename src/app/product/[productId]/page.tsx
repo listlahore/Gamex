@@ -4,7 +4,8 @@ import type { Metadata } from "next";
 import { and, eq, or } from "drizzle-orm";
 import { notFound, permanentRedirect } from "next/navigation";
 import { db } from "@/db";
-import { catalogCategories, products } from "@/db/schema";
+import { searchDescription } from "@/lib/product-seo";
+import { catalogCategories, products, productSeo, catalogueUrlReservations } from "@/db/schema";
 import { CatalogueDetailPage } from "@/components/CatalogueDetailPage";
 import { getProductPath } from "@/lib/catalogue-paths";
 import { relatedCatalogue } from "@/lib/catalogue-order";
@@ -37,6 +38,7 @@ const getProduct = cache(async (productId: string) => {
   const rows = await db
     .select({
       id: products.id,
+      seo: productSeo.settings,
       slug: products.slug,
       name: products.name,
       category: products.category,
@@ -51,6 +53,11 @@ const getProduct = cache(async (productId: string) => {
       categorySlug: catalogCategories.slug,
     })
     .from(products)
+    .leftJoin(productSeo, eq(productSeo.productId, products.id))
+    .leftJoin(catalogueUrlReservations, and(
+      eq(catalogueUrlReservations.path, "/product/" + productId),
+      eq(catalogueUrlReservations.ownerId, products.id)
+    ))
     .leftJoin(
       catalogCategories,
       eq(products.category, catalogCategories.slug)
@@ -60,7 +67,8 @@ const getProduct = cache(async (productId: string) => {
         eq(products.isVisible, true),
         or(
           eq(products.id, productId),
-          eq(products.slug, productId)
+          eq(products.slug, productId),
+          eq(catalogueUrlReservations.ownerId, products.id)
         )
       )
     )
@@ -113,11 +121,15 @@ export async function generateMetadata({
     };
   }
 
-  const { title, description } = productPreview(product);
+  const defaults = productPreview(product);
+  const title = product.seo?.title || defaults.title + " | GameX";
+  const description = product.seo?.description || (product.seo?.useExcerpt ? searchDescription(product.description ?? "", defaults.description) : defaults.description);
+  const keywords = [product.seo?.focusKeyword, ...(product.seo?.tags ?? [])].filter((word): word is string => !!word);
   const canonical = getProductPath(product);
 
   return {
-    title: { absolute: title + " | GameX" },
+    title: { absolute: title },
+    keywords: keywords.length ? [...new Set(keywords)] : undefined,
     description,
     alternates: {
       canonical,
@@ -127,18 +139,18 @@ export async function generateMetadata({
       locale: "en_PK",
       url: `${SITE_URL}${canonical}`,
       siteName: "GameX Pakistan",
-      title: title + " | GameX",
+      title,
       description,
       images: [
         {
           url: product.image,
-          alt: `${product.name} at GameX Pakistan`,
+          alt: product.seo?.coverAlt || `${product.name} at GameX Pakistan`,
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title: title + " | GameX",
+      title,
       description,
       images: [product.image],
     },
@@ -209,7 +221,7 @@ export default async function ProductPage({
     name: product.name,
     url: productUrl,
     image: galleryImages(product.image, product.images),
-    description: productPreview(product).description,
+    description: product.seo?.description || (product.seo?.useExcerpt ? searchDescription(product.description ?? "", productPreview(product).description) : productPreview(product).description),
   };
   // Price-on-request pages have no offer or reviews. Keep them indexable without
   // presenting them as priced merchant listings or fabricating a zero price.
@@ -332,6 +344,10 @@ export default async function ProductPage({
             : product.specs,
           image: product.image,
           images: product.images,
+          altTexts: {
+            ...product.seo?.galleryAlt,
+            [product.image]: product.seo?.coverAlt || product.name,
+          },
           badge: product.tag,
           categoryName,
           categoryHref: categoryUrl,

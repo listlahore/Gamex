@@ -5,7 +5,8 @@ import { and, eq, or } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
-import { catalogCategories, products } from "@/db/schema";
+import { parseSeo } from "@/lib/product-seo";
+import { catalogCategories, products, productSeo, catalogueUrlReservations } from "@/db/schema";
 import {
   catalogSubcategories,
   productSubcategoryAssignments,
@@ -321,6 +322,7 @@ export async function createProduct(formData: FormData) {
     redirectNewProductError(message);
 
   validateBasicFields(fields, fail);
+  const { seo, slug: requestedSlug } = parseSeo(formData, fail);
 
   const selectedCategory = await getProductCategory(fields.category);
   if (!selectedCategory || !selectedCategory.isVisible) {
@@ -362,7 +364,8 @@ export async function createProduct(formData: FormData) {
       formData,
       finalImageUrl,
       [],
-      uploadProductImage
+      uploadProductImage,
+      seo.galleryAlt
     );
   } catch (error) {
     fail(
@@ -377,8 +380,9 @@ await db.transaction(async (tx) => {
     tx,
     "product",
     id,
-    fields.name
+    requestedSlug || fields.name
   );
+  if (requestedSlug && slug !== requestedSlug) fail("This product URL is unavailable. Choose another slug.");
 
   await tx.insert(products).values({
     id,
@@ -394,6 +398,7 @@ await db.transaction(async (tx) => {
     isVisible: fields.isVisible,
     sortOrder: fields.sortOrder,
   });
+  await tx.insert(productSeo).values({ productId: id, settings: seo });
 
   if (selectedSubcategory) {
     await tx.insert(productSubcategoryAssignments).values({
@@ -439,6 +444,7 @@ export async function updateProduct(formData: FormData) {
     redirectEditProductError(productId, message);
 
   validateBasicFields(fields, fail);
+  const { seo, slug: requestedSlug } = parseSeo(formData, fail);
 
   const selectedCategory = await getProductCategory(fields.category);
   if (
@@ -495,7 +501,8 @@ export async function updateProduct(formData: FormData) {
       (existingProduct.images ?? []).filter(
         (url) => url !== existingProduct.image
       ),
-      uploadProductImage
+      uploadProductImage,
+      seo.galleryAlt
     );
   } catch (error) {
     fail(
@@ -504,9 +511,16 @@ export async function updateProduct(formData: FormData) {
   }
 
   await db.transaction(async (tx) => {
+    if (requestedSlug && requestedSlug !== existingProduct.slug) {
+      const reserved = await tx.insert(catalogueUrlReservations)
+        .values({ path: "/product/" + requestedSlug, ownerId: productId })
+        .onConflictDoNothing().returning({ path: catalogueUrlReservations.path });
+      if (!reserved.length) fail("That URL is already reserved. Please choose a new slug.");
+    }
     await tx
       .update(products)
       .set({
+        ...(requestedSlug ? { slug: requestedSlug } : {}),
         name: fields.name,
         category: fields.category,
         tag: fields.tag || "FEATURED",
@@ -520,6 +534,9 @@ export async function updateProduct(formData: FormData) {
         updatedAt: new Date(),
       })
       .where(eq(products.id, productId));
+
+    await tx.insert(productSeo).values({ productId, settings: seo })
+      .onConflictDoUpdate({ target: productSeo.productId, set: { settings: seo } });
 
     await tx
       .delete(productSubcategoryAssignments)

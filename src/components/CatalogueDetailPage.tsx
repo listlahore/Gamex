@@ -30,6 +30,7 @@ export type CatalogueDetailItem = {
   specs: string[];
   image: string;
   images?: string[];
+  altTexts?: Record<string, string>;
   badge: string;
   categoryName: string;
   categoryHref: string;
@@ -122,6 +123,7 @@ export async function CatalogueDetailPage({
                     item.images
                   )}
                   title={item.name}
+                  altTexts={item.altTexts}
                 />
 
                 {item.badge && (

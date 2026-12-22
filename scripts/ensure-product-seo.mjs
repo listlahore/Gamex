@@ -1,0 +1,27 @@
+import { readFile } from "node:fs/promises";
+import { Client } from "pg";
+import "dotenv/config";
+
+if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required");
+const sql = await readFile(new URL("../drizzle/product_seo.sql", import.meta.url), "utf8");
+const client = new Client({
+  connectionString: process.env.DATABASE_URL,
+  connectionTimeoutMillis: 15000,
+  statement_timeout: 20000,
+});
+try {
+  await client.connect();
+  await client.query("BEGIN");
+  await client.query("SET LOCAL lock_timeout = '4s'");
+  const { rows } = await client.query("SELECT to_regclass('product_seo') AS existing");
+  if (!rows[0].existing) await client.query(sql);
+  await client.query("SELECT product_id, settings FROM product_seo LIMIT 0");
+  await client.query("COMMIT");
+  console.log("GameX product SEO table verified.");
+} catch (error) {
+  await client.query("ROLLBACK").catch(() => {});
+  console.error("Product SEO database check failed", error.code || "connection error");
+  process.exitCode = 1;
+} finally {
+  await client.end();
+}
