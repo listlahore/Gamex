@@ -69,12 +69,14 @@ export function PhotoGallery({
   images,
 
   title,
+  altTexts,
 
 }: {
 
   images: string[];
 
   title: string;
+  altTexts?: Record<string, string>;
 
 }) {
 
@@ -1086,7 +1088,7 @@ export function PhotoGallery({
 
             }
 
-            alt={`${title} - photo ${
+            alt={altTexts?.[images[activeIndex]] || `${title} - photo ${
 
               activeIndex +
 
@@ -1708,7 +1710,7 @@ export function PhotoGallery({
 
                   }
 
-                  alt={`${title}, enlarged photo ${
+                  alt={altTexts?.[images[activeIndex]] || `${title}, enlarged photo ${
 
                     activeIndex +
 

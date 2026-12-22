@@ -1,6 +1,7 @@
 import {
 
   boolean,
+  jsonb,
 
   integer,
 
@@ -4284,3 +4285,8 @@ export const catalogueUrlReservations = pgTable(
       .notNull(),
   }
 );
+export const productSeo = pgTable("product_seo", {
+  productId: varchar("product_id", { length: 100 }).primaryKey()
+    .references(() => products.id, { onDelete: "cascade" }),
+  settings: jsonb("settings").$type<import("@/lib/product-seo").ProductSeo>().notNull(),
+});

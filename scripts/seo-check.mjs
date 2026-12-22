@@ -65,8 +65,9 @@ const query={
   limit(){return [fixture]},orderBy(){return [fixture]},then(done){return done([fixture])}
 };
 const mocks={
+  "@/lib/product-seo":source("src/lib/product-seo.ts"),
   "@/db": {db:query},
-  "@/db/schema": {blogPosts:{},catalogCategories:{},products:{},pcBuilderSettings:{},customBuilds:{}},
+  "@/db/schema": {productSeo:{},catalogueUrlReservations:{},blogPosts:{},catalogCategories:{},products:{},pcBuilderSettings:{},customBuilds:{}},
   "@/db/catalog-extensions": {catalogSubcategories:{},productSubcategoryAssignments:{}},
   "@/app/logo.png": {src:"/icon.png",width:200,height:100},
   "drizzle-orm": {and(){},eq(){},or(){},asc(){},desc(){}},
@@ -116,6 +117,15 @@ assert.equal(p.brand.name,"MSI");
 assert.equal(p.description,metadata.description);
 assert.equal(p.offers.shippingDetails,undefined);
 assert.equal(p.gtin,undefined);
+fixture.seo={title:"Custom | GameX",description:"Exact copy",coverAlt:"Black case",tags:["case"],focusKeyword:"PC"};
+const custom=await product.generateMetadata(productParams);
+assert.equal(custom.title.absolute,"Custom | GameX");
+assert.equal(custom.openGraph.images[0].alt,"Black case");
+assert.deepEqual(custom.keywords,["PC","case"]);
+assert.equal((await getProduct()).description,"Exact copy");
+fixture.seo={useExcerpt:true};
+assert.equal((await product.generateMetadata(productParams)).description,fixture.description);
+delete fixture.seo;
 fixture.specs=[];
 fixture.name="DDR4 3200";
 const p2=await getProduct();

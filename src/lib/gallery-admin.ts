@@ -149,7 +149,8 @@ export async function resolveGalleryImages(
   formData: FormData,
   primary: string,
   previous: string[],
-  upload: (file: File) => Promise<string>
+  upload: (file: File) => Promise<string>,
+  altTexts?: Record<string, string>
 ): Promise<string[]> {
   const coverImage = primary?.trim() ?? "";
 
@@ -244,6 +245,8 @@ export async function resolveGalleryImages(
   }
 
   const additionalImages: string[] = [];
+  const alts = formData.getAll("galleryAlt");
+  let position = 0;
   const uploadedUrls = new Map<number, string>();
 
   for (const entry of manifest) {
@@ -280,6 +283,7 @@ export async function resolveGalleryImages(
       }
     }
 
+    const alt = String(alts[position++] ?? "").trim().slice(0, 250);
     const normalizedUrl = imageUrl.trim();
 
     if (
@@ -287,6 +291,7 @@ export async function resolveGalleryImages(
       normalizedUrl !== coverImage &&
       !additionalImages.includes(normalizedUrl)
     ) {
+      if (altTexts && alt) altTexts[normalizedUrl] = alt;
       additionalImages.push(normalizedUrl);
     }
   }

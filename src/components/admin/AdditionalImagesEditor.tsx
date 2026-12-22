@@ -58,10 +58,12 @@ type ImageEntry =
 
 export function AdditionalImagesEditor({
 
+  altTexts,
   existingImages = [],
 
 }: {
 
+  altTexts?: Record<string, string>;
   existingImages?: string[];
 
 }) {
@@ -971,6 +973,15 @@ export function AdditionalImagesEditor({
                   className="h-32 w-full rounded-lg bg-slate-50 object-contain"
 
                 />
+                {altTexts && (
+                  <label className="mt-2 block text-xs text-slate-700">
+                    Image ALT Text
+                    <input name="galleryAlt" maxLength={250}
+                      className="mt-1 w-full rounded border bg-white p-2"
+                      placeholder="Auto"
+                      defaultValue={entry.type === "url" ? altTexts[entry.url] ?? "" : ""} />
+                  </label>
+                )}
 
 
 
