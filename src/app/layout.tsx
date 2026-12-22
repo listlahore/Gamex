@@ -53,6 +53,8 @@ const orbitron =
 
 const googleSans =
   Google_Sans_Flex({
+    adjustFontFallback: false,
+    fallback: ["Arial", "sans-serif"],
     subsets: [
       "latin",
     ],

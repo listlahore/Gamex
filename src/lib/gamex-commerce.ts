@@ -7,13 +7,17 @@ export const DELIVERY_DAYS = "3–4 days";
 // Do not publish invented shipping rates or an unconditional return window.
 export const merchantReturnPolicy = {
   "@type": "MerchantReturnPolicy",
+  "@id": POLICY_URL + "#returns",
+  applicableCountry: "PK",
   merchantReturnLink: POLICY_URL,
+  description: `Only faulty products reported within ${RETURN_DAYS} days of delivery qualify. GameX pays return shipping. Change-of-mind returns are excluded.`,
+  itemDefectReturnFees: "https://schema.org/FreeReturn",
 };
 
 export const shippingService = {
   "@type": "ShippingService",
   name: "GameX Pakistan delivery",
-  description: "Delivery across Pakistan, normally within 3–4 days. Charges depend on the destination and are confirmed before ordering.",
+  description: `Delivery across Pakistan normally takes ${DELIVERY_DAYS}. Charges depend on the destination. Contact GameX for a quote.`,
   shippingConditions: {
     "@type": "ShippingConditions",
     shippingDestination: {
@@ -22,6 +26,42 @@ export const shippingService = {
     },
   },
 };
+
+const BRAND_LINE = /^\s*[-•]?\s*brand\s*[:–—]\s*/i;
+
+export function isBrandLine(spec: string) {
+  return BRAND_LINE.test(spec);
+}
+
+// Use a single explicit Brand line first. Match only clearly branded product names
+// or established product series. Never turn the shop name into a default brand.
+export function getProductBrand(name: string, specs: readonly string[]): string | undefined {
+  const explicit = specs.filter(isBrandLine);
+  if (explicit.length > 0) {
+    if (explicit.length !== 1) return;
+    const value = explicit[0].replace(BRAND_LINE, "").trim();
+    if (!value || value.length > 80 || /^(?:unknown|unbranded|generic|n\/?a|none|oem|-+)$/i.test(value)) return;
+    return value;
+  }
+
+  const label = name.replace(/[™®]/g, "").trim().replace(/\s+/g, " ");
+  // Match full retail model names only. A chipset alone does not identify a board partner.
+  if (/^GeForce RTX (?:3070(?: Ti)? GAMING OC 8G|3080 GAMING OC 10G|4060 Ti GAMING OC 16G|4070 GAMING OC 12G|4070 Ti SUPER GAMING OC 16G)$/i.test(label)) return "Gigabyte";
+  if (/^Radeon RX (?:7700 XT GAMING OC 12G|7800 XT GAMING OC 16G|9070 XT GAMING OC 16G)$/i.test(label)) return "Gigabyte";
+  if (/^TUF B450M-PRO GAMING$/i.test(label)) return "ASUS";
+  if (/^(?:B450M|(?:GTX|RTX) \d+(?:ti)?)\b/i.test(label)) {
+    const partners = ["MSI", "Gigabyte", "ASUS"].filter((brand) =>
+      label.toLowerCase().split(" ").includes(brand.toLowerCase())
+    );
+    if (partners.length === 1) return partners[0];
+  }
+  if (/^FROZN\s+A(?:620\s+(?:SLK|PRO SE)|410\s+TD)\b/i.test(label)) return "ID-COOLING";
+  if (/^Ryzen\s+[3579]\s+\d/i.test(label)) return "AMD";
+  if (/^Core\s+i[3579]\b/i.test(label)) return "Intel";
+  const namedBrands = ["ASUS", "MSI", "Gigabyte", "ID-COOLING", "Crucial", "AMD", "Intel", "GameX", "Corsair", "Kingston"];
+  const firstWord = label.split(/\s+/)[0].toLowerCase();
+  return namedBrands.find((brand) => brand.toLowerCase() === firstWord);
+}
 
 export const STOCK_OPTIONS = {
   "In stock": "InStock",

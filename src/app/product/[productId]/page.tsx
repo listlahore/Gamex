@@ -10,7 +10,14 @@ import { getProductPath } from "@/lib/catalogue-paths";
 import { relatedCatalogue } from "@/lib/catalogue-order";
 import { galleryImages } from "@/lib/gallery";
 
-import { stockOfferFields } from "@/lib/gamex-commerce";
+import {
+  DELIVERY_DAYS,
+  getProductBrand,
+  getStockStatus,
+  isBrandLine,
+  stockOfferFields,
+} from "@/lib/gamex-commerce";
+import { formatPrice } from "@/lib/price";
 
 const SITE_URL = "https://gamex.pk";
 
@@ -66,6 +73,30 @@ const getProduct = cache(async (productId: string) => {
    DYNAMIC PRODUCT SEO METADATA
    ========================================================= */
 
+// The name, price, condition and stock below are also rendered on the detail page.
+// Avoid using unstructured marketing copy for model numbers or capacities.
+function productPreview(product: { name: string; tag: string; price: number | null; specs: string[] }) {
+  const stock = getStockStatus(product.specs);
+  const tag = product.tag.trim().toLowerCase();
+  const condition = tag === "new" ? "New" : tag === "used" ? "Used" : "";
+  const name = product.name.trim()
+    .replace(/\bDDR(\d)\b/gi, "DDR$1")
+    .replace(/(\d)gb\b/gi, "$1GB")
+    .replace(/(\d)mhz\b/gi, "$1MHz")
+    .replace(/\bnvme\b/gi, "NVMe");
+  const label = condition && !name.toLowerCase().startsWith(condition.toLowerCase() + " ")
+    ? condition + " " + name
+    : name;
+  const offer = product.price === null
+    ? `Request a quote for ${label} from GameX.`
+    : `${label} costs ${formatPrice(product.price)} at GameX.`;
+  const availability = stock ? stock + "." : "Contact GameX to confirm stock.";
+  return {
+    title: label + (product.price === null ? " in Pakistan" : " Price in Pakistan"),
+    description: `${offer} ${availability} Delivery across Pakistan usually takes ${DELIVERY_DAYS}.`,
+  };
+}
+
 export async function generateMetadata({
   params,
 }: ProductPageProps): Promise<Metadata> {
@@ -82,17 +113,11 @@ export async function generateMetadata({
     };
   }
 
-  const categoryName =
-    product.categoryName ?? "Gaming Hardware";
-
-  const title = `${product.name} Price in Pakistan`;
-
-  const description = `${product.name} at GameX Pakistan. Check price, specifications and details for this ${categoryName.toLowerCase()} product and contact GameX for availability.`;
-
+  const { title, description } = productPreview(product);
   const canonical = getProductPath(product);
 
   return {
-    title,
+    title: { absolute: title + " | GameX" },
     description,
     alternates: {
       canonical,
@@ -102,7 +127,7 @@ export async function generateMetadata({
       locale: "en_PK",
       url: `${SITE_URL}${canonical}`,
       siteName: "GameX Pakistan",
-      title: `${product.name} Price in Pakistan | GameX`,
+      title: title + " | GameX",
       description,
       images: [
         {
@@ -113,7 +138,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: `${product.name} Price in Pakistan | GameX`,
+      title: title + " | GameX",
       description,
       images: [product.image],
     },
@@ -178,33 +203,39 @@ export default async function ProductPage({
      PRODUCT STRUCTURED DATA
      ======================================================= */
 
-  const productStructuredData: Record<string, unknown> = {
+  const brand = getProductBrand(product.name, product.specs);
+  const pageDetails = {
     "@context": "https://schema.org",
-    "@type": "Product",
-    "@id": `${productUrl}#product`,
     name: product.name,
     url: productUrl,
     image: galleryImages(product.image, product.images),
-    description: product.description,
-    sku: product.id,
-    category: categoryName,
+    description: productPreview(product).description,
   };
-
-  if (product.price !== null) {
-    productStructuredData.offers = {
-      "@type": "Offer",
-      url: productUrl,
-      priceCurrency: "PKR",
-      price: String(product.price),
-      ...stockOfferFields(product.specs, product.tag),
-      seller: {
-        "@type": "OnlineStore",
-        "@id": `${SITE_URL}/#organization`,
-        name: "GameX",
-        url: SITE_URL,
+  // Price-on-request pages have no offer or reviews. Keep them indexable without
+  // presenting them as priced merchant listings or fabricating a zero price.
+  const pageStructuredData = product.price === null
+    ? { ...pageDetails, "@type": "ItemPage" }
+    : {
+      ...pageDetails,
+      "@type": "Product",
+      "@id": `${productUrl}#product`,
+      sku: product.id,
+      ...(brand ? { brand: { "@type": "Brand", name: brand } } : {}),
+      category: categoryName,
+      offers: {
+        "@type": "Offer",
+        url: productUrl,
+        priceCurrency: "PKR",
+        price: String(product.price),
+        ...stockOfferFields(product.specs, product.tag),
+        seller: {
+          "@type": "OnlineStore",
+          "@id": `${SITE_URL}/#organization`,
+          name: "GameX",
+          url: SITE_URL,
+        },
       },
     };
-  }
 
   /* =======================================================
      BREADCRUMB STRUCTURED DATA
@@ -275,7 +306,7 @@ export default async function ProductPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(productStructuredData)
+          __html: JSON.stringify(pageStructuredData)
             .replace(/</g, "\\u003c"),
         }}
       />
@@ -296,7 +327,9 @@ export default async function ProductPage({
           name: product.name,
           price: product.price,
           description: product.description,
-          specs: product.specs,
+          specs: brand && !product.specs.some(isBrandLine)
+            ? [`Brand: ${brand}`, ...product.specs]
+            : product.specs,
           image: product.image,
           images: product.images,
           badge: product.tag,

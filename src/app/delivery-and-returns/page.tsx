@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { GAMEX_WHATSAPP_NUMBER } from "@/lib/whatsapp";
 import { POLICY_PATH, RETURN_DAYS, DELIVERY_DAYS } from "@/lib/gamex-commerce";
 
-const description = "GameX Pakistan delivery, shipping charges, return eligibility, seven-day faulty-product return policy and warranty information.";
+const description = `GameX usually delivers across Pakistan in ${DELIVERY_DAYS}. Rates vary by destination. Report faults within ${RETURN_DAYS} days of delivery. GameX covers return shipping.`;
 
 export const metadata: Metadata = {
   title: "Delivery & Return Policy",
@@ -28,17 +29,17 @@ export default function DeliveryAndReturnsPage() {
             <div><dt className="font-bold">Delivery charges</dt><dd>Charges depend on the destination. Contact GameX to confirm the delivery cost before ordering.</dd></div>
           </dl>
         </section>
-        <section className="mt-5 rounded-2xl border border-slate-200 p-5 sm:p-7">
-          <h2 className="text-xl font-bold text-slate-900">{RETURN_DAYS}-day return policy</h2>
+        <section id="returns" className="mt-5 rounded-2xl border border-slate-200 p-5 sm:p-7">
+          <h2 className="text-xl font-bold text-slate-900">Returns for faulty products within {RETURN_DAYS} days</h2>
           <dl className="mt-4 space-y-4 text-sm leading-6">
             <div><dt className="font-bold">Return window</dt><dd>Contact GameX within {RETURN_DAYS} days of delivery if the product is faulty.</dd></div>
-            <div><dt className="font-bold">Eligibility</dt><dd>Returns under this policy are for faulty products only, not change-of-mind purchases.</dd></div>
+            <div><dt className="font-bold">Eligibility</dt><dd>Only faulty products qualify for a return. We do not accept change-of-mind returns.</dd></div>
             <div><dt className="font-bold">Return delivery charges</dt><dd>GameX pays return shipping for eligible faulty products.</dd></div>
-            <div><dt className="font-bold">Product warranty</dt><dd>Warranty terms vary by product. Confirm the warranty of your chosen item before ordering; the return window does not replace its warranty.</dd></div>
+            <div><dt className="font-bold">Product warranty</dt><dd>Warranty periods vary by product and remain separate from the return window. Contact us to confirm coverage before ordering.</dd></div>
           </dl>
           <h3 className="mt-6 text-base font-bold">How to request a return</h3>
           <ol className="mt-2 list-decimal space-y-2 pl-5 text-sm leading-6">
-            <li>Contact GameX within the return window with your order details and a description of the fault.</li>
+            <li>Send your order details and a description of the fault to <a href={`https://wa.me/${GAMEX_WHATSAPP_NUMBER}`} className="font-semibold text-brand underline">GameX on WhatsApp</a> within the return window.</li>
             <li>GameX will review the issue and provide return instructions.</li>
             <li>Follow the instructions to arrange return delivery.</li>
           </ol>

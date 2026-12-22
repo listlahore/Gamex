@@ -2,11 +2,13 @@ import type {
   Metadata,
 } from "next";
 
+import { cache } from "react";
 import type {
   ReactNode,
 } from "react";
 
 import Link from "next/link";
+import Image from "next/image";
 
 import {
   ArrowLeft,
@@ -92,9 +94,7 @@ type ArticleBlock =
    GET POST
    ========================================================= */
 
-async function getBlogPost(
-  slug: string
-) {
+const getBlogPost = cache(async (slug: string) => {
   const rows =
     await db
       .select()
@@ -122,6 +122,10 @@ async function getBlogPost(
     rows[0] ??
     null
   );
+});
+
+function articleUrl(slug: string) {
+  return new URL(`/blog/${encodeURIComponent(slug)}`, "https://gamex.pk").href;
 }
 
 /* =========================================================
@@ -148,10 +152,7 @@ export async function generateMetadata({
     };
   }
 
-  const canonical = new URL(
-    `/blog/${encodeURIComponent(post.slug)}`,
-    "https://gamex.pk"
-  ).href;
+  const canonical = articleUrl(post.slug);
 
   return {
     title: post.title,
@@ -223,6 +224,22 @@ export default async function BlogArticlePage({
      ARTICLE CONTENT
      ======================================================= */
 
+  const canonical = articleUrl(post.slug);
+  const article = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": canonical + "#article",
+    url: canonical,
+    mainEntityOfPage: canonical,
+    headline: post.title,
+    description: post.excerpt,
+    ...(post.image ? { image: [post.image] } : {}),
+    datePublished: post.publishedAt.toISOString(),
+    dateModified: (post.updatedAt ?? post.publishedAt).toISOString(),
+    publisher: { "@type": "Organization", "@id": "https://gamex.pk/#organization", name: "GameX" },
+    inLanguage: "en-PK",
+  };
+
   const articleText =
     post.content.trim() ||
     post.excerpt;
@@ -242,6 +259,12 @@ export default async function BlogArticlePage({
         text-brand-deep
       "
     >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(article).replace(/</g, "\\u003c"),
+        }}
+      />
       {/* =====================================================
           HEADER
           ===================================================== */}
@@ -292,13 +315,10 @@ export default async function BlogArticlePage({
               items-center
             "
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-
-            <img
-              src={
-                gamexLogo.src
-              }
-              alt="Gamex"
+            <Image
+              src={gamexLogo}
+              sizes="175px"
+              alt="GameX"
               className="
                 h-10
                 w-auto
@@ -669,25 +689,16 @@ export default async function BlogArticlePage({
             shadow-[0_30px_80px_-45px_rgba(230,0,0,0.45)]
           "
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-
-          <img
-            src={
-              post.image
-            }
-            alt={
-              post.title
-            }
-            className="
-              absolute
-              inset-0
-
-              h-full
-              w-full
-
-              object-cover
-            "
-          />
+          {post.image && (
+            <Image
+              src={post.image}
+              alt={post.title}
+              fill
+              unoptimized
+              fetchPriority="high"
+              className="object-cover"
+            />
+          )}
 
           <div
             aria-hidden="true"
@@ -947,13 +958,10 @@ export default async function BlogArticlePage({
               sm:justify-start
             "
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-
-            <img
-              src={
-                gamexLogo.src
-              }
-              alt="Gamex"
+            <Image
+              src={gamexLogo}
+              sizes="175px"
+              alt="GameX"
               className="
                 h-9
                 w-auto

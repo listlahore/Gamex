@@ -9,6 +9,11 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        source: "/delivery-and-returns.html",
+        destination: "https://gamex.pk/delivery-and-returns",
+        permanent: true,
+      },
+      {
         source: "/:path*",
         has: [
           {

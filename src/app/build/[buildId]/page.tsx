@@ -10,7 +10,8 @@ import { getBuildPath } from "@/lib/catalogue-paths";
 import { relatedCatalogue } from "@/lib/catalogue-order";
 import { galleryImages } from "@/lib/gallery";
 
-import { stockOfferFields } from "@/lib/gamex-commerce";
+import { getStockStatus, stockOfferFields } from "@/lib/gamex-commerce";
+import { formatPrice } from "@/lib/price";
 
 const SITE_URL = "https://gamex.pk";
 
@@ -51,6 +52,16 @@ const getBuild = cache(async (buildId: string) => {
    DYNAMIC BUILD SEO METADATA
    ========================================================= */
 
+// Generic build names recur. Distinguish them with the components the shopper can see.
+function buildLabel(build: { name: string; role: string; specs: string[] }) {
+  const name = build.name.trim().replace(/\bgaming pc\b/i, "Gaming PC");
+  if (!/^gaming pc(?: build)?$/i.test(name)) return name;
+  const cpu = build.specs
+    .find((line) => /^\s*(?:cpu|processor)\s*:/i.test(line))
+    ?.split(":").slice(1).join(":").replace(/\s*\((?:new|used)\)\s*$/i, "").trim();
+  return cpu ? `${name} with ${cpu}` : [name, build.role.trim()].filter(Boolean).join(" | ");
+}
+
 export async function generateMetadata({
   params,
 }: BuildPageProps): Promise<Metadata> {
@@ -67,14 +78,17 @@ export async function generateMetadata({
     };
   }
 
-  const title = `${build.name} Gaming PC Build Price in Pakistan`;
-
-  const description = `${build.name} custom gaming PC build from GameX Pakistan. Check price, specifications and configuration details for this ${build.role.toLowerCase()} gaming system.`;
-
+  const label = buildLabel(build);
+  const title = label + (build.price === null ? " in Pakistan" : " Price in Pakistan");
+  const stock = getStockStatus(build.specs);
+  const quote = build.price === null
+    ? `Request a quote for ${label}.`
+    : `${label} starts at ${formatPrice(build.price)}.`;
+  const description = `${quote} ${stock ? stock + "." : "Contact GameX to confirm availability."} Compare components and customize your build.`;
   const canonical = getBuildPath(build);
 
   return {
-    title,
+    title: { absolute: title + " | GameX" },
     description,
     alternates: {
       canonical,
@@ -84,7 +98,7 @@ export async function generateMetadata({
       locale: "en_PK",
       url: `${SITE_URL}${canonical}`,
       siteName: "GameX Pakistan",
-      title: `${title} | GameX Pakistan`,
+      title: `${title} | GameX`,
       description,
       images: [
         {
@@ -95,7 +109,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: `${title} | GameX Pakistan`,
+      title: `${title} | GameX`,
       description,
       images: [build.image],
     },
@@ -141,42 +155,47 @@ export default async function BuildPage({
   }
 
   const buildUrl = `${SITE_URL}${canonicalPath}`;
+  const label = buildLabel(build);
 
   /* =======================================================
      PRODUCT STRUCTURED DATA
      ======================================================= */
 
-  const productStructuredData: Record<string, unknown> = {
+  const pageDetails = {
     "@context": "https://schema.org",
-    "@type": "Product",
-    "@id": `${buildUrl}#product`,
-    name: build.name,
+    name: label,
     url: buildUrl,
     image: galleryImages(build.image, build.images),
     description: build.description,
-    sku: build.id,
-    category: "Custom Gaming PC",
-    brand: {
-      "@type": "Brand",
-      name: "GameX",
-    },
   };
-
-  if (build.price !== null) {
-    productStructuredData.offers = {
-      "@type": "Offer",
-      url: buildUrl,
-      priceCurrency: "PKR",
-      price: String(build.price),
-      ...stockOfferFields(build.specs, build.badge),
-      seller: {
-        "@type": "OnlineStore",
-        "@id": `${SITE_URL}/#organization`,
+  // Price-on-request pages have no offer or reviews. Keep them indexable without
+  // presenting them as priced merchant listings or fabricating a zero price.
+  const pageStructuredData = build.price === null
+    ? { ...pageDetails, "@type": "ItemPage" }
+    : {
+      ...pageDetails,
+      "@type": "Product",
+      "@id": `${buildUrl}#product`,
+      sku: build.id,
+      category: "Custom Gaming PC",
+      brand: {
+        "@type": "Brand",
         name: "GameX",
-        url: SITE_URL,
+      },
+      offers: {
+        "@type": "Offer",
+        url: buildUrl,
+        priceCurrency: "PKR",
+        price: String(build.price),
+        ...stockOfferFields(build.specs, build.badge),
+        seller: {
+          "@type": "OnlineStore",
+          "@id": `${SITE_URL}/#organization`,
+          name: "GameX",
+          url: SITE_URL,
+        },
       },
     };
-  }
 
   /* =======================================================
      BREADCRUMB STRUCTURED DATA
@@ -201,7 +220,7 @@ export default async function BuildPage({
       {
         "@type": "ListItem",
         position: 3,
-        name: build.name,
+        name: label,
         item: buildUrl,
       },
     ],
@@ -225,7 +244,7 @@ export default async function BuildPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(productStructuredData)
+          __html: JSON.stringify(pageStructuredData)
             .replace(/</g, "\\u003c"),
         }}
       />
@@ -243,7 +262,7 @@ export default async function BuildPage({
           id: build.id,
           canonicalPath,
           kind: "build",
-          name: build.name,
+          name: label,
           price: build.price,
           description: build.description,
           specs: build.specs,

@@ -18,7 +18,7 @@ import { getSiteChrome } from "@/lib/site-chrome";
 import { galleryImages } from "@/lib/gallery";
 import { formatPrice } from "@/lib/price";
 import { createWhatsAppUrl } from "@/lib/whatsapp";
-import { getStockStatus, POLICY_PATH, RETURN_DAYS } from "@/lib/gamex-commerce";
+import { DELIVERY_DAYS, getStockStatus, isStockLine, POLICY_PATH, RETURN_DAYS } from "@/lib/gamex-commerce";
 
 export type CatalogueDetailItem = {
   id: string;
@@ -56,6 +56,7 @@ export async function CatalogueDetailPage({
 
   const href = item.canonicalPath;
   const stock = getStockStatus(item.specs);
+  const visibleSpecs = item.specs.filter((line) => !isStockLine(line));
 
   const whatsapp = createWhatsAppUrl(
     `Hi GameX, I would like to inquire about ${item.name}.\nPrice: ${formatPrice(item.price)}\nhttps://gamex.pk${href}`
@@ -169,12 +170,13 @@ export async function CatalogueDetailPage({
               </p>
 
               <p className="mt-2 font-sans text-xs leading-5 text-slate-500">
-                {item.kind === "build" ? "Starting price. " : ""}
+                {item.kind === "build" && item.price !== null ? "Starting price. " : ""}
                 {stock ?? "Contact GameX to confirm current availability."}
               </p>
 
               <p className="mt-3 text-xs leading-5 text-slate-600">
-                Nationwide delivery · {RETURN_DAYS}-day returns for faulty products.{' '}
+                Delivery across Pakistan usually takes {DELIVERY_DAYS}. Charges vary by destination.{" "}
+                Report faulty items within {RETURN_DAYS} days of delivery. GameX covers return shipping for faulty items.{" "}
                 <Link href={POLICY_PATH} className="font-semibold text-brand underline">Delivery &amp; Return Policy</Link>
               </p>
 
@@ -235,9 +237,9 @@ export async function CatalogueDetailPage({
               Specifications
             </h2>
 
-            {item.specs.length ? (
+            {visibleSpecs.length ? (
               <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-                {item.specs.map((spec, index) => (
+                {visibleSpecs.map((spec, index) => (
                   <li
                     key={`${item.id}-${index}`}
                     className="flex min-w-0 items-start gap-2 rounded-xl border border-slate-100 border-l-2 border-l-brand bg-white px-3 py-3 font-sans text-sm leading-6 text-slate-600"
@@ -360,7 +362,7 @@ export async function CatalogueDetailPage({
           <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
             <h2 className="font-sans text-lg font-bold text-slate-900">
               {item.kind === "build"
-                ? `${item.name} Gaming PC Build in Pakistan`
+                ? `${item.name} in Pakistan`
                 : `Buy ${item.name} in Pakistan`}
             </h2>
 
@@ -369,8 +371,8 @@ export async function CatalogueDetailPage({
               {item.kind === "build"
                 ? "starting price"
                 : "price"}{" "}
-              of {item.name}, then contact GameX for current
-              availability,{" "}
+              of {item.name}, then contact GameX for{" "}
+              {!stock && "current availability and "}
               {item.kind === "build"
                 ? "component options and customization"
                 : "purchase information"}

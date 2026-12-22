@@ -170,7 +170,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const blogPostUrls: MetadataRoute.Sitemap =
     visibleBlogPosts.map((post) => ({
-      url: `${SITE_URL}/blog/${post.slug}`,
+      url: `${SITE_URL}/blog/${encodeURIComponent(post.slug)}`,
       lastModified: post.updatedAt,
       changeFrequency: "monthly",
       priority: 0.7,

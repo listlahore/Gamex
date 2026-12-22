@@ -108,7 +108,7 @@ export function SpecificationsTextarea({
         <option value="">Not confirmed — ask GameX</option>
         {Object.keys(STOCK_OPTIONS).map((status) => <option key={status} value={status}>{status}</option>)}
       </select>
-      <p className="text-xs text-slate-500">Update this when stock changes. Unconfirmed availability is not sent to Google.</p>
+      <p className="text-xs text-slate-500">Update this when stock changes. Only confirmed availability goes to Google. For a verified brand, add one line in Specifications, for example <code>Brand: MSI</code>.</p>
     </div>
     </>
   );

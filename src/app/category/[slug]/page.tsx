@@ -45,6 +45,25 @@ async function getCategory(slug: string) {
   return rows[0] ?? null;
 }
 
+const categoryDetails = new Map<string, [string, string]>([
+  ["motherboard", ["Motherboard Prices in Pakistan", "Compare motherboard prices, CPU sockets, RAM slots and expansion options. Check that your processor and memory fit before you order."]],
+  ["graphics-cards", ["Graphics Card Prices in Pakistan", "Compare GeForce and Radeon graphics cards by price, video memory and power requirements. Check the card length against your PC case."]],
+  ["processors", ["Processor Prices in Pakistan", "Compare AMD Ryzen and Intel Core processor prices, core counts and clock speeds. Check your motherboard socket before upgrading."]],
+  ["ram", ["Desktop RAM Prices in Pakistan", "Compare desktop memory by capacity, speed and price. Check the DDR generation and supported speeds of your motherboard before buying."]],
+  ["storage", ["SSD and NVMe Prices in Pakistan", "Compare SSD prices by capacity and interface. Check your M.2 slot and the PCIe generation your motherboard supports before choosing an NVMe drive."]],
+  ["case", ["Gaming PC Case Prices in Pakistan", "Compare gaming PC cases by price, airflow and size. Check motherboard support, graphics card clearance and CPU cooler height before ordering."]],
+  ["power-supply", ["PC Power Supply Prices in Pakistan", "Compare PC power supplies by wattage, efficiency rating and price. Check the power connectors your graphics card needs."]],
+  ["accessories", ["Gaming PC Accessories in Pakistan", "Compare prices and specifications for CPU coolers, fans, ARGB controllers and other PC accessories. Check connector and case compatibility."]],
+]);
+
+function categoryCopy(category: { slug: string, name: string }) {
+  const entry = categoryDetails.get(category.slug);
+  return {
+    title: entry?.[0] ?? `${category.name} in Pakistan`,
+    description: entry?.[1] ?? `Compare ${category.name} prices and specifications at GameX Pakistan. Contact GameX for help choosing compatible components.`,
+  };
+}
+
 export async function generateMetadata({
   params,
 }: CategoryPageProps): Promise<Metadata> {
@@ -61,9 +80,7 @@ export async function generateMetadata({
     };
   }
 
-  const title = `${category.name} in Pakistan`;
-  const description =
-    `Shop ${category.name} in Pakistan from GameX. Explore gaming hardware, prices, specifications and performance-focused PC components for your gaming setup.`;
+  const { title, description } = categoryCopy(category);
   const canonical = `/category/${category.slug}`;
 
   return {
@@ -203,13 +220,14 @@ export default async function CategoryPage({
     })
   );
 
+  const { title, description } = categoryCopy(category);
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     "@id": `${SITE_URL}/category/${category.slug}#collection`,
     url: `${SITE_URL}/category/${category.slug}`,
-    name: `${category.name} in Pakistan`,
-    description: `Browse ${category.name} from GameX Pakistan.`,
+    name: title,
+    description,
     mainEntity: {
       "@type": "ItemList",
       numberOfItems: categoryProducts.length,
@@ -302,14 +320,11 @@ export default async function CategoryPage({
             </p>
 
             <h1 className="mt-3 max-w-4xl break-words font-display text-3xl font-extrabold uppercase leading-tight text-brand-deep md:text-5xl">
-              {category.name} in Pakistan
+              {title}
             </h1>
 
             <p className="mt-5 max-w-3xl text-sm leading-7 text-slate-600 md:text-base">
-              Browse GameX&apos;s selection of {category.name} in
-              Pakistan. Compare gaming hardware, specifications and
-              prices to find the right components for your gaming PC
-              or custom build.
+              {description}
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
