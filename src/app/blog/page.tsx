@@ -1,3 +1,4 @@
+import { articleReadTime } from "@/lib/build-guide";
 /* eslint-disable @next/next/no-img-element */
 
 import type {
@@ -278,6 +279,7 @@ export default async function BlogPage() {
         category:
           blogPosts.category,
 
+        content: blogPosts.content,
         excerpt:
           blogPosts.excerpt,
 
@@ -706,7 +708,7 @@ export default async function BlogPage() {
                           <Clock3 className="h-3.5 w-3.5 text-brand" />
 
                           {
-                            post.readTime
+                            articleReadTime(post)
                           }
                         </span>
                       </div>

@@ -27,6 +27,7 @@ import { Hero } from "@/components/Hero";
 import { Marquee, ScrollProgress } from "@/components/ui";
 import { Stats } from "@/components/Stats";
 import Products from "@/components/Products";
+import { displayBuild } from "@/lib/build-label";
 import { Builds } from "@/components/Builds";
 import { Features } from "@/components/Features";
 import { Blog } from "@/components/Blog";
@@ -328,7 +329,7 @@ export default async function HomePage() {
         <Hero content={heroContent} media={publicHeroMedia} />
         <Marquee />
         <Stats stats={databaseStats} />
-        <Builds builds={databaseBuilds} />
+        <Builds builds={databaseBuilds.map(displayBuild)} />
         <Products products={publicProducts} categories={publicProductCategories} subcategories={publicProductSubcategories} />
         <Features settings={featuresContent} features={databaseFeatures} />
         <Marquee reverse />

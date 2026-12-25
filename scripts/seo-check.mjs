@@ -72,6 +72,8 @@ const mocks={
   "@/app/logo.png": {src:"/icon.png",width:200,height:100},
   "drizzle-orm": {and(){},eq(){},or(){},asc(){},desc(){}},
   "@/lib/gamex-commerce": co,
+  "@/lib/build-guide": source("src/lib/build-guide.ts"),
+  "@/lib/build-label": source("src/lib/build-label.ts"),
   "@/lib/price":source("src/lib/price.ts"),
   "@/lib/catalogue-paths":source("src/lib/catalogue-paths.ts"),
   "@/lib/catalogue-order": {relatedCatalogue:()=>[]},
@@ -79,6 +81,14 @@ const mocks={
   "@/components/CatalogueDetailPage":{CatalogueDetailPage:()=>null},
   "@/components/Products":()=>null,
 };
+const guide=mocks["@/lib/build-guide"];
+const oldPost={...fixture,slug:"ultimate-2026-4k-gaming-build",content:"",
+  excerpt:"What does it actually take to drive 4K at high refresh rates? We spec out the dream rig — and a sensible alternative."};
+assert.ok(guide.articleContent(oldPost).includes("RTX 4070 Ti SUPER"));
+assert.equal(guide.articleReadTime(oldPost),"3 min read");
+assert.equal(guide.articleContent({...oldPost,content:"Revised by the editor"}),"Revised by the editor");
+assert.equal(guide.articleReadTime({...oldPost,content:"By the editor"}),oldPost.readTime);
+assert.equal(guide.articleContent({...oldPost,slug:"different"}),oldPost.excerpt);
 const blog=source("src/app/blog/[slug]/page.tsx",mocks);
 for(const slug of ["how-to-keep-gpu-cool-gaming-pc","ultimate-2026-4k-gaming-build","another article"]){
   fixture.slug=slug;
@@ -116,6 +126,14 @@ assert.equal(p.offers.availability,"https://schema.org/InStock");
 assert.equal(p.brand.name,"MSI");
 assert.equal(p.description,metadata.description);
 assert.equal(p.offers.shippingDetails,undefined);
+assert.deepEqual(p.offers.hasMerchantReturnPolicy,co.merchantReturnPolicy);
+assert.equal(p.offers.hasMerchantReturnPolicy.returnPolicyCategory,"https://schema.org/MerchantReturnFiniteReturnWindow");
+assert.equal(p.offers.hasMerchantReturnPolicy.merchantReturnDays,7);
+assert.match(p.offers.hasMerchantReturnPolicy.description,/Only faulty/);
+assert.equal(co.getProductBrand("Thermalright Frozen Infinity 360 Black", []),"Thermalright");
+assert.equal(co.getProductBrand("8GB DDR4 3200MHz Desktop RAM", [], "Crucial 8GB DDR4 3200MHz RAM Price in Pakistan | GameX"),"Crucial");
+assert.equal(co.getProductBrand("8GB DDR4 3200MHz Desktop RAM", [], "Crucial 16GB DDR4 3200MHz RAM"),undefined);
+assert.equal(co.getProductBrand("8GB DDR4 3200MHz Desktop RAM", ["Brand: Generic"], "Crucial 8GB DDR4 3200MHz RAM"),undefined);
 assert.equal(p.gtin,undefined);
 fixture.seo={title:"Custom | GameX",description:"Exact copy",coverAlt:"Black case",tags:["case"],focusKeyword:"PC"};
 const custom=await product.generateMetadata(productParams);
@@ -153,6 +171,12 @@ assert.equal(gaming.title.absolute,"Gaming PC with Ryzen 5 5600X Price in Pakist
 assert.ok(gaming.description.includes("starts at Rs. 50,000"));
 const getBuild=async()=>JSON.parse((await builds.default(buildParams)).props.children[0].props.dangerouslySetInnerHTML.__html);
 assert.equal((await getBuild()).name,"Gaming PC with Ryzen 5 5600X");
+assert.deepEqual((await getBuild()).offers.hasMerchantReturnPolicy,co.merchantReturnPolicy);
+const labelsForBuilds=mocks["@/lib/build-label"];
+const budget={...fixture,name:"Gaming PC Under 100,000",price:103000,specs:["CPU: Ryzen 5 2600 (Used)"]};
+assert.equal(labelsForBuilds.displayBuild(budget).name,"Gaming PC with Ryzen 5 2600");
+assert.equal(labelsForBuilds.buildLabel({...budget,specs:["CPU: Ci5 6th generation"]}),"Gaming PC with Core i5 6th Gen");
+assert.equal(labelsForBuilds.buildLabel({...budget,name:"Studio Pro"}),"Studio Pro");
 fixture.specs=["CPU: Ryzen 5 2600 (Used)","Availability: Out of stock"];
 assert.notEqual((await builds.generateMetadata(buildParams)).title.absolute,gaming.title.absolute);
 assert.equal((await getBuild()).offers.availability,"https://schema.org/OutOfStock");
@@ -177,6 +201,7 @@ assert.ok(urls.every(u=>u.startsWith("https://gamex.pk/")));
 // Hostinger wraps next.config.ts and moves the original to a sibling file.
 const originalConfig = read("next.config.ts").match(/["']\.\/([a-f0-9]+\.next\.config\.ts)["']/i);
 const redirects=await source(originalConfig?.[1] ?? "next.config.ts").default.redirects();
+assert.ok(redirects[0].source==="/build/pre-build-1" && redirects[0].destination==="https://gamex.pk/build-your-rig#ready-builds" && redirects[0].permanent);
 assert.ok(redirects.some(r=>r.source==="/delivery-and-returns.html" && r.destination===co.POLICY_URL&&r.permanent));
 assert.ok(redirects.some(r=>r.source==="/:path*"&&r.destination==="https://gamex.pk/:path*"&&r.permanent));
 console.log("PASS: policy, stock, condition, brand, product offers, article canonicals, eight categories, sitemap, redirects.");

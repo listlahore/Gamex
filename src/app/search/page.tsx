@@ -1,3 +1,4 @@
+import { buildLabel } from "@/lib/build-label";
 import { getProductPath, getBuildPath } from "@/lib/catalogue-paths";
 import type { Metadata } from "next";
 
@@ -304,7 +305,7 @@ async function findResults(
 
         type: "build",
 
-        title: build.name,
+        title: buildLabel(build),
 
         description: build.description,
 
@@ -313,7 +314,7 @@ async function findResults(
         details: {
           kind: "build",
 
-          name: build.name,
+          name: buildLabel(build),
 
           price: build.price,
 

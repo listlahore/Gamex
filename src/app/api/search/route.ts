@@ -1,3 +1,4 @@
+import { buildLabel } from "@/lib/build-label";
 import { getProductPath, getBuildPath } from "@/lib/catalogue-paths";
 import { NextResponse } from "next/server";
 import { and, asc, eq, ilike, or, sql } from "drizzle-orm";
@@ -182,12 +183,12 @@ async function findResults(query: string): Promise<SearchResult[]> {
         id: `build:${build.id}`,
         href: getBuildPath(build),
         type: "build",
-        title: build.name,
+        title: buildLabel(build),
         description: build.description,
         image: build.image,
         details: {
           kind: "build",
-          name: build.name,
+          name: buildLabel(build),
           price: build.price,
           eyebrow: "Custom Build",
           badge: build.badge,

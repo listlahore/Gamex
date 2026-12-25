@@ -1,3 +1,4 @@
+import { articleModified } from "@/lib/build-guide";
 
 import type { MetadataRoute } from "next";
 import { asc, desc, eq } from "drizzle-orm";
@@ -86,6 +87,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const visibleBlogPosts = await db
     .select({
       slug: blogPosts.slug,
+      content: blogPosts.content,
+      excerpt: blogPosts.excerpt,
       publishedAt: blogPosts.publishedAt,
       updatedAt: blogPosts.updatedAt,
     })
@@ -115,9 +118,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
      CATEGORIES CONTAINING VISIBLE PRODUCTS
      ======================================================= */
 
-  const categoriesWithProducts = new Set(
-    visibleProducts.map((product) => product.category)
-  );
+  const updatedByCategory = new Map<string, Date>();
+  for (const { category, updatedAt } of visibleProducts) {
+    const latest = updatedByCategory.get(category);
+    if (!latest || latest < updatedAt) updatedByCategory.set(category, updatedAt);
+  }
 
   /* =======================================================
      CATEGORY URLS
@@ -131,11 +136,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             category.appliesTo === "product" ||
             category.appliesTo === "both"
           ) &&
-          categoriesWithProducts.has(category.slug)
+          updatedByCategory.has(category.slug)
       )
       .map((category) => ({
         url: `${SITE_URL}/category/${category.slug}`,
-        lastModified: category.updatedAt,
+        lastModified: new Date(Math.max(
+          category.updatedAt.getTime(),
+          updatedByCategory.get(category.slug)!.getTime()
+        )),
         changeFrequency: "weekly",
         priority: 0.8,
       }));
@@ -171,7 +179,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const blogPostUrls: MetadataRoute.Sitemap =
     visibleBlogPosts.map((post) => ({
       url: `${SITE_URL}/blog/${encodeURIComponent(post.slug)}`,
-      lastModified: post.updatedAt,
+      lastModified: articleModified(post),
       changeFrequency: "monthly",
       priority: 0.7,
     }));

@@ -389,17 +389,36 @@ export default async function CategoryPage({
 
         <section className="mx-auto max-w-7xl px-5 pb-12 md:px-8 md:pb-16">
           <div className="rounded-2xl border border-brand/10 bg-white p-6 md:p-8">
-            <h2 className="font-display text-xl font-extrabold uppercase text-brand-deep md:text-2xl">
-              Shop {category.name} at GameX Pakistan
-            </h2>
-
-            <p className="mt-4 max-w-4xl text-sm leading-7 text-slate-600">
-              GameX provides gaming PC hardware, custom gaming builds
-              and PC accessories for gamers in Pakistan. Browse our{" "}
-              {category.name} range and compare specifications,
-              features and pricing before choosing hardware for your
-              next gaming PC upgrade or custom build.
-            </p>
+            {category.slug === "storage" ? (
+              <>
+                <h2 className="font-display text-xl font-extrabold text-brand-deep md:text-2xl">Which SSD fits your PC?</h2>
+                <p className="mt-4 max-w-4xl text-sm leading-7 text-slate-600 md:text-base">
+                  M.2 describes the shape of a drive. Check whether your <Link className="font-semibold text-brand underline" href="/category/motherboard">motherboard</Link> slot
+                  supports NVMe, SATA or both, and whether it has a mounting point for your drive length.
+                  For a gaming PC, add up the space used by your operating system and the games you want to keep installed.
+                  If you are comparing used SSDs, ask for a health report for the specific drive.
+                </p>
+              </>
+            ) : category.slug === "case" ? (
+              <>
+                <h2 className="font-display text-xl font-extrabold text-brand-deep md:text-2xl">Will your components fit?</h2>
+                <p className="mt-4 max-w-4xl text-sm leading-7 text-slate-600 md:text-base">
+                  Match the case to your motherboard size, then compare the length of your <Link className="font-semibold text-brand underline" href="/category/graphics-cards">graphics card</Link> with
+                  the clearance left after fitting front fans or a radiator. Check the height of an air cooler against the side panel.
+                  For a top-mounted liquid cooler, allow room above the RAM and motherboard heatsinks.
+                </p>
+              </>
+            ) : (
+              <>
+                <h2 className="font-display text-xl font-extrabold uppercase text-brand-deep md:text-2xl">
+                  Shop {category.name} at GameX Pakistan
+                </h2>
+                <p className="mt-4 max-w-4xl text-sm leading-7 text-slate-600 md:text-base">
+                  Compare {category.name} specifications, features and pricing for your next PC upgrade.
+                  Send GameX your existing parts list for help checking compatibility.
+                </p>
+              </>
+            )}
 
             <Link
               href="/#contact"

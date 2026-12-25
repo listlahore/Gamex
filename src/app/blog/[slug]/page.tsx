@@ -1,3 +1,4 @@
+import { articleContent, articleModified, articleReadTime, useBuildGuide } from "@/lib/build-guide";
 import type {
   Metadata,
 } from "next";
@@ -172,7 +173,7 @@ export async function generateMetadata({
       title,
       description: post.excerpt,
       publishedTime: post.publishedAt.toISOString(),
-      modifiedTime: post.updatedAt?.toISOString(),
+      modifiedTime: articleModified(post).toISOString(),
       images: post.image ? [{ url: post.image, alt: title }] : [],
     },
     twitter: {
@@ -242,14 +243,12 @@ export default async function BlogArticlePage({
     description: post.excerpt,
     ...(post.image ? { image: [post.image] } : {}),
     datePublished: post.publishedAt.toISOString(),
-    dateModified: (post.updatedAt ?? post.publishedAt).toISOString(),
+    dateModified: articleModified(post).toISOString(),
     publisher: { "@type": "Organization", "@id": "https://gamex.pk/#organization", name: "GameX" },
     inLanguage: "en-PK",
   };
 
-  const articleText =
-    post.content.trim() ||
-    post.excerpt;
+  const articleText = articleContent(post);
 
   const blocks =
     parseArticleContent(
@@ -652,7 +651,7 @@ export default async function BlogArticlePage({
               />
 
               {
-                post.readTime
+                articleReadTime(post)
               }
             </span>
           </div>
@@ -761,6 +760,15 @@ export default async function BlogArticlePage({
             blocks
           }
         />
+
+        {useBuildGuide(post) && (
+          <nav aria-label="4K build components" className="mt-10 flex flex-wrap gap-3 text-sm font-semibold text-brand underline underline-offset-4">
+            <Link href="/category/graphics-cards">Compare graphics cards</Link>
+            <Link href="/category/storage">Choose an NVMe SSD</Link>
+            <Link href="/category/case">Browse PC cases</Link>
+            <Link href="/build-your-rig">Price a custom build</Link>
+          </nav>
+        )}
 
         {/* ARTICLE CTA */}
 

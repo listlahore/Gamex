@@ -3,20 +3,26 @@ export const POLICY_URL = "https://gamex.pk" + POLICY_PATH;
 export const RETURN_DAYS = 7;
 export const DELIVERY_DAYS = "3–4 days";
 
-// Destination-dependent rates and handling/transit breakdown are not known.
-// Do not publish invented shipping rates or an unconditional return window.
+// The seven-day period applies only to faulty goods. Keep the condition and
+// defect-specific fees alongside the public wording, with no blanket free return.
 export const merchantReturnPolicy = {
   "@type": "MerchantReturnPolicy",
   "@id": POLICY_URL + "#returns",
   applicableCountry: "PK",
+  name: "Returns for faulty products only",
+  returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+  merchantReturnDays: RETURN_DAYS,
   merchantReturnLink: POLICY_URL,
   description: `Only faulty products reported within ${RETURN_DAYS} days of delivery qualify. GameX pays return shipping. Change-of-mind returns are excluded.`,
   itemDefectReturnFees: "https://schema.org/FreeReturn",
 };
 
+// Charges are quoted per destination. Never use a zero rate as a placeholder.
 export const shippingService = {
   "@type": "ShippingService",
   name: "GameX Pakistan delivery",
+  url: POLICY_URL,
+  fulfillmentType: "https://schema.org/FulfillmentTypeDelivery",
   description: `Delivery across Pakistan normally takes ${DELIVERY_DAYS}. Charges depend on the destination. Contact GameX for a quote.`,
   shippingConditions: {
     "@type": "ShippingConditions",
@@ -35,7 +41,7 @@ export function isBrandLine(spec: string) {
 
 // Use a single explicit Brand line first. Match only clearly branded product names
 // or established product series. Never turn the shop name into a default brand.
-export function getProductBrand(name: string, specs: readonly string[]): string | undefined {
+export function getProductBrand(name: string, specs: readonly string[], title?: string): string | undefined {
   const explicit = specs.filter(isBrandLine);
   if (explicit.length > 0) {
     if (explicit.length !== 1) return;
@@ -58,7 +64,10 @@ export function getProductBrand(name: string, specs: readonly string[]): string 
   if (/^FROZN\s+A(?:620\s+(?:SLK|PRO SE)|410\s+TD)\b/i.test(label)) return "ID-COOLING";
   if (/^Ryzen\s+[3579]\s+\d/i.test(label)) return "AMD";
   if (/^Core\s+i[3579]\b/i.test(label)) return "Intel";
-  const namedBrands = ["ASUS", "MSI", "Gigabyte", "ID-COOLING", "Crucial", "AMD", "Intel", "GameX", "Corsair", "Kingston"];
+  // Match an editor-supplied memory brand only for the corresponding capacity.
+  const size = label.match(/^(8|16)GB DDR4 3200MHz Desktop RAM\b/i)?.[1];
+  if (size && title?.match(/^Crucial (8|16)GB DDR4 3200MHz RAM\b/i)?.[1] === size) return "Crucial";
+  const namedBrands = ["Thermalright", "ASUS", "MSI", "Gigabyte", "ID-COOLING", "Crucial", "AMD", "Intel", "GameX", "Corsair", "Kingston"];
   const firstWord = label.split(/\s+/)[0].toLowerCase();
   return namedBrands.find((brand) => brand.toLowerCase() === firstWord);
 }
@@ -89,6 +98,7 @@ export function stockOfferFields(specs: readonly string[], badge: string) {
   const stock = getStockStatus(specs);
   const condition = badge.trim().toLowerCase();
   return {
+    hasMerchantReturnPolicy: merchantReturnPolicy,
     ...(stock ? { availability: "https://schema.org/" + STOCK_OPTIONS[stock] } : {}),
     ...(condition === "new" || condition === "used"
       ? { itemCondition: "https://schema.org/" + (condition === "new" ? "NewCondition" : "UsedCondition") }

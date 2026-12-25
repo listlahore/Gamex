@@ -1,4 +1,4 @@
-
+import { buildLabel } from "@/lib/build-label";
 import { cache } from "react";
 import type { Metadata } from "next";
 import { eq } from "drizzle-orm";
@@ -51,16 +51,6 @@ const getBuild = cache(async (buildId: string) => {
 /* =========================================================
    DYNAMIC BUILD SEO METADATA
    ========================================================= */
-
-// Generic build names recur. Distinguish them with the components the shopper can see.
-function buildLabel(build: { name: string; role: string; specs: string[] }) {
-  const name = build.name.trim().replace(/\bgaming pc\b/i, "Gaming PC");
-  if (!/^gaming pc(?: build)?$/i.test(name)) return name;
-  const cpu = build.specs
-    .find((line) => /^\s*(?:cpu|processor)\s*:/i.test(line))
-    ?.split(":").slice(1).join(":").replace(/\s*\((?:new|used)\)\s*$/i, "").trim();
-  return cpu ? `${name} with ${cpu}` : [name, build.role.trim()].filter(Boolean).join(" | ");
-}
 
 export async function generateMetadata({
   params,
@@ -275,7 +265,7 @@ export default async function BuildPage({
         }}
         related={recommendations.map((entry) => ({
           id: entry.id,
-          name: entry.name,
+          name: buildLabel(entry),
           price: entry.price,
           image: entry.image,
           label: entry.role || "Custom Build",

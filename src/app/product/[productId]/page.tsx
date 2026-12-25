@@ -215,7 +215,7 @@ export default async function ProductPage({
      PRODUCT STRUCTURED DATA
      ======================================================= */
 
-  const brand = getProductBrand(product.name, product.specs);
+  const brand = getProductBrand(product.name, product.specs, product.seo?.title);
   const pageDetails = {
     "@context": "https://schema.org",
     name: product.name,

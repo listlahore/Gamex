@@ -1,3 +1,4 @@
+import { articleReadTime } from "@/lib/build-guide";
 import {
   asc,
   desc,
@@ -199,6 +200,7 @@ export async function getBlogHomepageData(): Promise<{
         category:
           blogPosts.category,
 
+        content: blogPosts.content,
         excerpt:
           blogPosts.excerpt,
 
@@ -258,7 +260,7 @@ export async function getBlogHomepageData(): Promise<{
           post.image,
 
         readTime:
-          post.readTime,
+          articleReadTime(post),
 
         date:
           formatBlogDate(

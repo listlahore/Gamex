@@ -2,6 +2,9 @@ import type {
   Metadata,
 } from "next";
 import Link from "next/link";
+import { buildComponent, buildLabel, displayBuild } from "@/lib/build-label";
+import { getBuildPath } from "@/lib/catalogue-paths";
+import { formatPrice } from "@/lib/price";
 
 import {
   and,
@@ -646,10 +649,27 @@ export default async function BuildYourRigPage() {
         products={
           publicProducts
         }
-        builds={
-          builds
-        }
+        builds={builds.map(displayBuild)}
       />
+
+      {settings.showReadyBuilds && builds.length > 0 && (
+        <section id="ready-builds" aria-labelledby="ready-builds-title" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-6 md:px-8">
+          <h2 id="ready-builds-title" className="font-display text-2xl font-extrabold text-brand-deep">Compare ready gaming PCs</h2>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+            {builds.map(build => (
+              <li key={build.id}>
+                <Link href={getBuildPath(build)} className="flex h-full flex-wrap items-center justify-between gap-3 rounded-xl border border-brand/15 p-5 hover:border-brand focus-visible:outline-brand">
+                  <span className="min-w-0 break-words">
+                    <strong className="block text-brand-deep">{buildLabel(build)}</strong>
+                    <span className="text-sm text-slate-600">{buildComponent(build.specs, "gpu") || build.role}</span>
+                  </span>
+                  <span className="font-bold text-brand">{build.price !== null ? "From " : ""}{formatPrice(build.price)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section aria-labelledby="pc-build-guide" className="mx-auto max-w-7xl px-5 pb-16 pt-8 md:px-8">
         <div className="rounded-2xl border border-brand/10 bg-white p-6 md:p-8">
@@ -658,7 +678,7 @@ export default async function BuildYourRigPage() {
             <p>Start with your budget, the games you play and your monitor resolution. A balanced configuration matters more than spending most of your budget on one component. Compare a processor and graphics card together, then choose a compatible motherboard and memory.</p>
             <p>Check the CPU socket and supported memory type, power supply capacity and connectors, graphics card clearance, cooling and storage before finalizing your configuration. If you are reusing parts from an existing PC, include those details when asking GameX for advice.</p>
             {settings.showScratchBuilder && <p>Use the component selector above to compare available parts and estimate your total in PKR. Send your configuration to GameX on WhatsApp for current pricing, compatibility and availability confirmation. The calculator is an estimate, not a confirmed order.</p>}
-            {settings.showReadyBuilds && <p>Prefer a preconfigured system? Compare the ready builds above and check their specifications against your gaming needs.</p>}
+            {settings.showReadyBuilds && <p>Compare the CPU and graphics card in each ready build. Open a build for its full parts list and starting price.</p>}
           </div>
           {catalogCategoryRows.some((category) => catalogProducts.some((product) => product.category === category.slug)) && (
             <nav aria-label="Browse PC components" className="mt-6">

@@ -8,6 +8,13 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // The former pre-build-1 name was shared by two rigs. The comparison
+      // section links directly to their current, distinct canonical URLs.
+      {
+        source: "/build/pre-build-1",
+        destination: "https://gamex.pk/build-your-rig#ready-builds",
+        permanent: true,
+      },
       {
         source: "/delivery-and-returns.html",
         destination: "https://gamex.pk/delivery-and-returns",
