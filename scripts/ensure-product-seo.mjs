@@ -16,6 +16,12 @@ try {
   const { rows } = await client.query("SELECT to_regclass('product_seo') AS existing");
   if (!rows[0].existing) await client.query(sql);
   await client.query("SELECT product_id, settings FROM product_seo LIMIT 0");
+  // This stock confirmation expires at midnight in Pakistan. Later builds skip it.
+  if (Date.now() < Date.parse("2026-12-26T00:00:00+05:00")) {
+    const update = await readFile(new URL("../drizzle/20261225_build_availability.sql", import.meta.url), "utf8");
+    const { rowCount } = await client.query(update);
+    console.log(`Saved confirmed availability for ${rowCount} unchanged PC builds.`);
+  }
   await client.query("COMMIT");
   console.log("GameX product SEO table verified.");
 } catch (error) {
