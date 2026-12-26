@@ -19,6 +19,11 @@ import { POLICY_PATH } from "@/lib/gamex-commerce";
 
 const SITE_URL = "https://gamex.pk";
 
+// The delivery policy and every detail page changed together. Keep this fixed
+// between releases so fetching the sitemap never advances lastmod by itself.
+const deliveryUpdated = new Date("2026-12-27T00:40:00+05:00");
+const detailModified = (date: Date) => date > deliveryUpdated ? date : deliveryUpdated;
+
 export const dynamic = "force-dynamic";
 
 /* =========================================================
@@ -155,7 +160,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const productUrls: MetadataRoute.Sitemap =
     visibleProducts.map((product) => ({
       url: `${SITE_URL}${getProductPath(product)}`,
-      lastModified: product.updatedAt,
+      lastModified: detailModified(product.updatedAt),
       changeFrequency: "weekly",
       priority: 0.9,
     }));
@@ -167,7 +172,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const buildUrls: MetadataRoute.Sitemap =
     visibleBuilds.map((build) => ({
       url: `${SITE_URL}${getBuildPath(build)}`,
-      lastModified: build.updatedAt,
+      lastModified: detailModified(build.updatedAt),
       changeFrequency: "weekly",
       priority: 0.9,
     }));
@@ -224,7 +229,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     },
 
-    { url: `${SITE_URL}${POLICY_PATH}` },
+    { url: `${SITE_URL}${POLICY_PATH}`, lastModified: deliveryUpdated },
 
     ...categoryUrls,
 

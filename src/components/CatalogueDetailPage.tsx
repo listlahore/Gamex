@@ -18,12 +18,14 @@ import { getSiteChrome } from "@/lib/site-chrome";
 import { galleryImages } from "@/lib/gallery";
 import { formatPrice } from "@/lib/price";
 import { createWhatsAppUrl } from "@/lib/whatsapp";
-import { DELIVERY_DAYS, getStockStatus, isStockLine, POLICY_PATH, RETURN_DAYS } from "@/lib/gamex-commerce";
+import { DELIVERY_DAYS, MIN_DELIVERY_PKR, getStockStatus, isStockLine, POLICY_PATH, RETURN_DAYS } from "@/lib/gamex-commerce";
 
 export type CatalogueDetailItem = {
   id: string;
   canonicalPath: string;
   kind: "product" | "build";
+  deliveryLimit: number | undefined;
+  mixedBrands?: boolean;
   name: string;
   price: number | null;
   description: string;
@@ -57,6 +59,12 @@ export async function CatalogueDetailPage({
 
   const href = item.canonicalPath;
   const stock = getStockStatus(item.specs);
+  const minimum = formatPrice(MIN_DELIVERY_PKR);
+  const deliveryFee = item.deliveryLimit === undefined
+    ? `from ${minimum}`
+    : item.deliveryLimit === MIN_DELIVERY_PKR
+      ? minimum
+      : `${minimum} to ${formatPrice(item.deliveryLimit)}`;
   const visibleSpecs = item.specs.filter((line) => !isStockLine(line));
 
   const whatsapp = createWhatsAppUrl(
@@ -176,8 +184,18 @@ export async function CatalogueDetailPage({
                 {stock ?? "Contact GameX to confirm current availability."}
               </p>
 
-              <p className="mt-3 text-xs leading-5 text-slate-600">
-                Delivery across Pakistan usually takes {DELIVERY_DAYS}. Charges vary by destination.{" "}
+              {item.mixedBrands && (
+                <p className="mt-2 text-sm leading-5 text-slate-700">
+                  <strong>Mixed brands.</strong> The brand and model depend on current stock. Please confirm both before ordering.
+                </p>
+              )}
+
+              <p className="mt-3 text-sm font-semibold leading-5 text-slate-800">
+                Delivery across Pakistan · {deliveryFee}
+              </p>
+              <p className="mt-1 text-xs leading-5 text-slate-600">
+                Estimated delivery in {DELIVERY_DAYS}.{" "}
+                {item.deliveryLimit !== MIN_DELIVERY_PKR && "Confirm the charge for your destination before ordering. "}
                 Report faulty items within {RETURN_DAYS} days of delivery. GameX covers return shipping for faulty items.{" "}
                 <Link href={POLICY_PATH} className="font-semibold text-brand underline">Delivery &amp; Return Policy</Link>
               </p>

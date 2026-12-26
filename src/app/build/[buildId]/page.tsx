@@ -10,7 +10,7 @@ import { getBuildPath } from "@/lib/catalogue-paths";
 import { relatedCatalogue } from "@/lib/catalogue-order";
 import { galleryImages } from "@/lib/gallery";
 
-import { getStockStatus, stockOfferFields } from "@/lib/gamex-commerce";
+import { DELIVERY_RATES, getStockStatus, offerShippingFields, stockOfferFields } from "@/lib/gamex-commerce";
 import { formatPrice } from "@/lib/price";
 
 const SITE_URL = "https://gamex.pk";
@@ -178,6 +178,7 @@ export default async function BuildPage({
         priceCurrency: "PKR",
         price: String(build.price),
         ...stockOfferFields(build.specs, build.badge),
+        ...offerShippingFields(DELIVERY_RATES.pc.max),
         seller: {
           "@type": "OnlineStore",
           "@id": `${SITE_URL}/#organization`,
@@ -252,6 +253,7 @@ export default async function BuildPage({
           id: build.id,
           canonicalPath,
           kind: "build",
+          deliveryLimit: DELIVERY_RATES.pc.max,
           name: label,
           price: build.price,
           description: build.description,

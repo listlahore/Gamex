@@ -1,7 +1,72 @@
 export const POLICY_PATH = "/delivery-and-returns";
 export const POLICY_URL = "https://gamex.pk" + POLICY_PATH;
 export const RETURN_DAYS = 7;
-export const DELIVERY_DAYS = "3–4 days";
+const MIN_DAYS = 3;
+const MAX_DAYS = 4;
+export const DELIVERY_DAYS = `${MIN_DAYS}–${MAX_DAYS} days`;
+export const MIN_DELIVERY_PKR = 500;
+
+// One source for the public policy, the product page and each Google offer.
+// A ceiling equal to the minimum is an exact charge.
+export const DELIVERY_RATES = {
+  cpu: { label: "Processors (CPUs)", max: 500 },
+  ram: { label: "RAM", max: 500 },
+  nvme: { label: "NVMe SSDs", max: 500 },
+  motherboard: { label: "Motherboards", max: 1000 },
+  cooler: { label: "CPU coolers", max: 1000 },
+  gpu: { label: "Graphics cards", max: 1500 },
+  psu: { label: "Power supplies", max: 1500 },
+  case: { label: "Gaming cases", max: 1500 },
+  pc: { label: "Complete gaming PCs", max: 4000 },
+} as const;
+
+export function productDeliveryLimit(category: string, name: string): number | undefined {
+  switch (category) {
+    case "processors": return DELIVERY_RATES.cpu.max;
+    case "ram": return DELIVERY_RATES.ram.max;
+    case "storage": return /\bnvme\b/i.test(name) ? DELIVERY_RATES.nvme.max : undefined;
+    case "motherboard": return DELIVERY_RATES.motherboard.max;
+    case "graphics-cards": return DELIVERY_RATES.gpu.max;
+    case "power-supply": return DELIVERY_RATES.psu.max;
+    case "case": return DELIVERY_RATES.case.max;
+    case "cpu-coolers": return DELIVERY_RATES.cooler.max;
+    case "accessories":
+      // The accessories category also contains controllers, covers and case fans.
+      if (/\b(?:cover|bracket|mount|controller|replacement|adapter|kit)\b/i.test(name)) return;
+      if (/\bcpu\s+(?:(?:air|liquid|water)\s+)?cooler\b|\bfrozn\s+a\d+\b|\bthermalright frozen infinity 360\b/i.test(name)) {
+        return DELIVERY_RATES.cooler.max;
+      }
+  }
+}
+
+const pakistan = { "@type": "DefinedRegion", addressCountry: "PK" };
+
+export function offerShippingFields(limit: number | undefined) {
+  // A minimum alone isn't a fixed charge. Leave unpriced routes on quotation.
+  if (limit === undefined || !Number.isSafeInteger(limit) || limit < MIN_DELIVERY_PKR) return {};
+  return {
+    shippingDetails: {
+      "@type": "OfferShippingDetails",
+      shippingDestination: pakistan,
+      shippingRate: {
+        "@type": "MonetaryAmount",
+        currency: "PKR",
+        ...(limit === MIN_DELIVERY_PKR
+          ? { value: limit }
+          : { minValue: MIN_DELIVERY_PKR, maxValue: limit }),
+      },
+      deliveryTime: {
+        "@type": "ShippingDeliveryTime",
+        transitTime: {
+          "@type": "QuantitativeValue",
+          minValue: MIN_DAYS,
+          maxValue: MAX_DAYS,
+          unitCode: "DAY",
+        },
+      },
+    },
+  };
+}
 
 // The seven-day period applies only to faulty goods. Keep the condition and
 // defect-specific fees alongside the public wording, with no blanket free return.
@@ -23,13 +88,10 @@ export const shippingService = {
   name: "GameX Pakistan delivery",
   url: POLICY_URL,
   fulfillmentType: "https://schema.org/FulfillmentTypeDelivery",
-  description: `Delivery across Pakistan normally takes ${DELIVERY_DAYS}. Charges depend on the destination. Contact GameX for a quote.`,
+  description: `Delivery across Pakistan normally takes ${DELIVERY_DAYS}. Charges start at Rs. ${MIN_DELIVERY_PKR} and depend on the product and destination.`,
   shippingConditions: {
     "@type": "ShippingConditions",
-    shippingDestination: {
-      "@type": "DefinedRegion",
-      addressCountry: "PK",
-    },
+    shippingDestination: pakistan,
   },
 };
 
@@ -46,7 +108,7 @@ export function getProductBrand(name: string, specs: readonly string[], title?: 
   if (explicit.length > 0) {
     if (explicit.length !== 1) return;
     const value = explicit[0].replace(BRAND_LINE, "").trim();
-    if (!value || value.length > 80 || /^(?:unknown|unbranded|generic|n\/?a|none|oem|-+)$/i.test(value)) return;
+    if (!value || value.length > 80 || /^(?:unknown|unbranded|generic|mixed(?: brands?)?|various(?: brands?)?|assorted(?: brands?)?|n\/?a|none|oem|-+)$/i.test(value)) return;
     return value;
   }
 

@@ -125,7 +125,60 @@ assert.equal(p.offers.price,"500");
 assert.equal(p.offers.availability,"https://schema.org/InStock");
 assert.equal(p.brand.name,"MSI");
 assert.equal(p.description,metadata.description);
-assert.equal(p.offers.shippingDetails,undefined);
+function verifyShipping(offer, amount) {
+  const details = offer.shippingDetails;
+  assert.equal(details["@type"],"OfferShippingDetails");
+  assert.deepEqual(details.shippingDestination,{"@type":"DefinedRegion",addressCountry:"PK"});
+  assert.deepEqual(details.shippingRate,{
+    "@type":"MonetaryAmount", currency:"PKR",
+    ...(amount === 500 ? {value:500} : {minValue:500,maxValue:amount})
+  });
+  assert.equal(details.deliveryTime["@type"],"ShippingDeliveryTime");
+  assert.deepEqual(details.deliveryTime.transitTime,{
+    "@type":"QuantitativeValue",minValue:3,maxValue:4,unitCode:"DAY"
+  });
+}
+verifyShipping(p.offers,1000);
+assert.equal(co.getProductBrand("DDR4",["Brand: Mixed Brands"]),undefined);
+assert.equal(co.getProductBrand("NVMe",["Brand: Mixed"]),undefined);
+assert.deepEqual(co.offerShippingFields(undefined),{});
+assert.deepEqual(co.offerShippingFields(0),{});
+const detailsFor = async () => (await product.default(productParams)).props.children[2].props.item;
+const originalProduct = {...fixture};
+for (const [category,name,limit,mixed] of [
+  ["processors","Ryzen 5 5600",500,false],
+  ["ram","8GB DDR4 3200MHz Desktop RAM",500,true],
+  ["ram","Crucial 8GB DDR4 3200MHz",500,false],
+  ["storage","256GB NVMe Gen 3",500,true],
+  ["storage","Kingston NVMe SSD",500,false],
+  ["storage","SATA SSD",undefined,false],
+  ["motherboard","MSI B450M MORTAR",1000,false],
+  ["graphics-cards","ASUS RTX 3060",1500,false],
+  ["power-supply","ATX 650W",1500,false],
+  ["case","Gaming Case",1500,false],
+  ["accessories","ID-COOLING FROZN A620 PRO SE",1000,false],
+  ["accessories","Thermalright Frozen Infinity 360 Black 360mm ARGB AIO Liquid CPU Cooler",1000,false],
+  ["accessories","CPU Air Cooler",1000,false],
+  ["accessories","Liquid Cooler ARGB Pipe Cover",undefined,false],
+  ["accessories","CPU Cooler Mounting Kit",undefined,false],
+  ["accessories","PWM Fan Controller",undefined,false],
+  ["accessories","RAM heatsink",undefined,false],
+  ["unknown","Gaming PC",undefined,false],
+]) {
+  Object.assign(fixture,{category,name});
+  const offerProduct=await getProduct();
+  const detail=await detailsFor();
+  assert.equal(detail.deliveryLimit,limit,name);
+  assert.equal(detail.mixedBrands,mixed,name);
+  if(mixed) assert.equal(offerProduct.brand,undefined);
+  if(limit) verifyShipping(offerProduct.offers,limit);
+  else assert.equal(offerProduct.offers.shippingDetails,undefined);
+  assert.equal(offerProduct.offers.price,"500");
+}
+Object.assign(fixture,{name:"8GB DDR4 3200MHz Desktop RAM",category:"ram",specs:["Brand: Crucial"]});
+assert.equal((await detailsFor()).mixedBrands,false);
+assert.equal((await getProduct()).brand.name,"Crucial");
+Object.assign(fixture,originalProduct);
 assert.deepEqual(p.offers.hasMerchantReturnPolicy,co.merchantReturnPolicy);
 assert.equal(p.offers.hasMerchantReturnPolicy.returnPolicyCategory,"https://schema.org/MerchantReturnFiniteReturnWindow");
 assert.equal(p.offers.hasMerchantReturnPolicy.merchantReturnDays,7);
@@ -171,6 +224,8 @@ assert.equal(gaming.title.absolute,"Gaming PC with Ryzen 5 5600X Price in Pakist
 assert.ok(gaming.description.includes("starts at Rs. 50,000"));
 const getBuild=async()=>JSON.parse((await builds.default(buildParams)).props.children[0].props.dangerouslySetInnerHTML.__html);
 assert.equal((await getBuild()).name,"Gaming PC with Ryzen 5 5600X");
+verifyShipping((await getBuild()).offers,4000);
+assert.equal((await builds.default(buildParams)).props.children[2].props.item.deliveryLimit,4000);
 assert.deepEqual((await getBuild()).offers.hasMerchantReturnPolicy,co.merchantReturnPolicy);
 const labelsForBuilds=mocks["@/lib/build-label"];
 const budget={...fixture,name:"Gaming PC Under 100,000",price:103000,specs:["CPU: Ryzen 5 2600 (Used)"]};
@@ -194,7 +249,11 @@ for(const slug of ["motherboard","graphics-cards","ram","case","storage","power-
 }
 assert.equal(labels.size,8);
 const site=source("src/app/sitemap.ts",mocks);
-const urls=(await site.default()).map(x=>x.url);
+const sitemapData=await site.default();
+const urls=sitemapData.map(x=>x.url);
+const policyDate=sitemapData.find(x=>x.url===co.POLICY_URL).lastModified;
+assert.ok(policyDate instanceof Date);
+assert.ok(sitemapData.filter(x=>/\/(product|build)\//.test(x.url)).every(x=>x.lastModified>=policyDate));
 assert.ok(urls.includes(co.POLICY_URL));
 assert.equal(urls.length,new Set(urls).size);
 assert.ok(urls.every(u=>u.startsWith("https://gamex.pk/")));
@@ -204,4 +263,4 @@ const redirects=await source(originalConfig?.[1] ?? "next.config.ts").default.re
 assert.ok(redirects[0].source==="/build/pre-build-1" && redirects[0].destination==="https://gamex.pk/build-your-rig#ready-builds" && redirects[0].permanent);
 assert.ok(redirects.some(r=>r.source==="/delivery-and-returns.html" && r.destination===co.POLICY_URL&&r.permanent));
 assert.ok(redirects.some(r=>r.source==="/:path*"&&r.destination==="https://gamex.pk/:path*"&&r.permanent));
-console.log("PASS: policy, stock, condition, brand, product offers, article canonicals, eight categories, sitemap, redirects.");
+console.log("PASS: delivery rates, mixed brands, policy, stock, condition, brand, product offers, article canonicals, eight categories, sitemap, redirects.");

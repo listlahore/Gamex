@@ -16,6 +16,8 @@ import {
   getProductBrand,
   getStockStatus,
   isBrandLine,
+  offerShippingFields,
+  productDeliveryLimit,
   stockOfferFields,
 } from "@/lib/gamex-commerce";
 import { formatPrice } from "@/lib/price";
@@ -216,6 +218,11 @@ export default async function ProductPage({
      ======================================================= */
 
   const brand = getProductBrand(product.name, product.specs, product.seo?.title);
+  const deliveryLimit = productDeliveryLimit(product.category, product.name);
+  const mixedBrands = !brand && !product.specs.some(isBrandLine) && (
+    product.category === "ram" ||
+    (product.category === "storage" && /\bnvme\b/i.test(product.name))
+  );
   const pageDetails = {
     "@context": "https://schema.org",
     name: product.name,
@@ -240,6 +247,7 @@ export default async function ProductPage({
         priceCurrency: "PKR",
         price: String(product.price),
         ...stockOfferFields(product.specs, product.tag),
+        ...offerShippingFields(deliveryLimit),
         seller: {
           "@type": "OnlineStore",
           "@id": `${SITE_URL}/#organization`,
@@ -336,6 +344,8 @@ export default async function ProductPage({
           id: product.id,
           canonicalPath,
           kind: "product",
+          deliveryLimit,
+          mixedBrands,
           name: product.name,
           price: product.price,
           description: product.description,
