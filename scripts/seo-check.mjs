@@ -51,6 +51,45 @@ assert.equal(co.getProductBrand("Power supply",["- Brand – ASUS","Brand: MSI"]
 assert.equal(co.getProductBrand("RTX 3060ti Gigabyte Trio",[]),"Gigabyte");
 assert.equal(co.getProductBrand("ASUS motherboard",["Brand: A","Brand: B"]),undefined);
 
+// Warranty selections must survive a save, edit, replacement and reset without
+// changing the stock line, brand or the separate seven-day return policy.
+const warranty = source("src/lib/product-warranty.ts");
+const baseSpecs = ["Brand: MSI", "Availability: In stock", "Memory: 8 GB"];
+function saveWarranty(values, previous = []) {
+  const form = new FormData();
+  for (const [key, value] of Object.entries(values)) form.set(key, value);
+  return warranty.withWarranty(baseSpecs, form, assert.fail, previous);
+}
+for (const warrantyType of warranty.WARRANTY_TYPES) {
+  for (const warrantyDuration of warranty.WARRANTY_PRESETS) {
+    const specs = saveWarranty({ warrantyType, warrantyDuration });
+    const saved = warranty.getWarranty(specs);
+    assert.equal(saved.type, warrantyType);
+    assert.equal(saved.duration, warrantyDuration);
+    assert.equal(saved.label, warrantyDuration + " " + warrantyType);
+    assert.deepEqual(specs.slice(0, -1), baseSpecs);
+    assert.equal(co.getStockStatus(specs), "In stock");
+    assert.equal(co.getProductBrand("Graphics card", specs), "MSI");
+  }
+}
+const customFields = {
+  warrantyType: "Checking Warranty", warrantyDuration: "Custom Duration",
+  warrantyAmount: "45", warrantyUnit: "Day",
+};
+const customSpecs = saveWarranty(customFields);
+assert.equal(warranty.getWarranty(customSpecs).label, "45 Days Checking Warranty");
+assert.deepEqual(saveWarranty({}, customSpecs), customSpecs);
+assert.deepEqual(saveWarranty({warrantyType:""}, customSpecs), baseSpecs);
+const none = saveWarranty({warrantyType:"No Warranty"}, customSpecs);
+assert.equal(warranty.getWarranty(none).label,"No Warranty");
+assert.equal(warranty.getWarranty(baseSpecs),undefined);
+assert.equal(warranty.getWarranty(["Warranty: ask the supplier"]),undefined);
+assert.equal(warranty.getWarranty([...customSpecs, ...none]),undefined);
+for (const invalid of [{warrantyType:"Other"}, {warrantyDuration:""}, {warrantyUnit:"Hour"},
+  ...["0","1.2","-1","", "45\nAvailability: In stock"].map(warrantyAmount => ({warrantyAmount}))]) {
+  assert.throws(() => saveWarranty({...customFields,...invalid}), /warranty/i);
+}
+
 const fixture = {
   id: "test-id", slug: "test-article", name: "MSI Sample",
   title: "Sample </script> heading", description: "Sample product",

@@ -1,3 +1,4 @@
+import { ProductWarrantyFields } from "@/components/admin/ProductWarrantyFields";
 import { ProductSeoFields } from "@/components/admin/ProductSeoFields";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -261,6 +262,8 @@ export default async function NewProductPage({
               </p>
             </FormField>
           </div>
+
+          <ProductWarrantyFields />
 
           <div className="mt-8">
             <div className="rounded-2xl border border-brand/10 bg-[#f7f9fc] p-5 md:p-6">

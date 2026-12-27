@@ -5,6 +5,7 @@ import { and, eq, or } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
+import { withWarranty } from "@/lib/product-warranty";
 import { parseSeo } from "@/lib/product-seo";
 import { catalogCategories, products, productSeo, catalogueUrlReservations } from "@/db/schema";
 import {
@@ -322,6 +323,7 @@ export async function createProduct(formData: FormData) {
     redirectNewProductError(message);
 
   validateBasicFields(fields, fail);
+  const specs = withWarranty(fields.specs, formData, fail);
   const { seo, slug: requestedSlug } = parseSeo(formData, fail);
 
   const selectedCategory = await getProductCategory(fields.category);
@@ -392,7 +394,7 @@ await db.transaction(async (tx) => {
     tag: fields.tag || "FEATURED",
     price: fields.price,
     description: fields.description,
-    specs: fields.specs,
+    specs,
     image: finalImageUrl,
     images,
     isVisible: fields.isVisible,
@@ -444,6 +446,12 @@ export async function updateProduct(formData: FormData) {
     redirectEditProductError(productId, message);
 
   validateBasicFields(fields, fail);
+  const specs = withWarranty(fields.specs, formData, fail, existingProduct.specs);
+  // A warranty edit must not write back a price from a stale product form.
+  const originalPrice = formData.has("originalPrice")
+    ? getText(formData, "originalPrice")
+    : String(existingProduct.price ?? "");
+  const priceEdited = formData.has("price") && String(fields.price ?? "") !== originalPrice;
   const { seo, slug: requestedSlug } = parseSeo(formData, fail);
 
   const selectedCategory = await getProductCategory(fields.category);
@@ -524,9 +532,9 @@ export async function updateProduct(formData: FormData) {
         name: fields.name,
         category: fields.category,
         tag: fields.tag || "FEATURED",
-        price: fields.price,
+        ...(priceEdited ? { price: fields.price } : {}),
         description: fields.description,
-        specs: fields.specs,
+        specs,
         image: finalImageUrl,
         images,
         isVisible: fields.isVisible,

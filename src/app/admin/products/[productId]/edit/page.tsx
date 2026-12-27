@@ -1,3 +1,5 @@
+import { getWarranty, parseWarrantySpec } from "@/lib/product-warranty";
+import { ProductWarrantyFields } from "@/components/admin/ProductWarrantyFields";
 import { ProductSeoFields } from "@/components/admin/ProductSeoFields";
 import { productSeo } from "@/db/schema";
 import type {
@@ -1085,25 +1087,8 @@ export default async function EditProductPage({
 
 
 
-  const specifications =
-
-
-
-    product.specs.join(
-
-
-
-      "\n"
-
-
-
-    );
-
-
-
-
-
-
+  const warranty = getWarranty(product.specs);
+  const specifications = product.specs.filter(line => !parseWarrantySpec(line)).join("\n");
 
   return (
 
@@ -1373,6 +1358,7 @@ export default async function EditProductPage({
 
 
 
+          <input type="hidden" name="originalPrice" value={product.price ?? ""} />
           <div className="grid gap-6 md:grid-cols-2">
 
 
@@ -2068,6 +2054,8 @@ export default async function EditProductPage({
 
 
 
+
+          <ProductWarrantyFields key={product.id} initial={warranty} />
 
           <div className="mt-8 rounded-2xl border border-brand/10 bg-[#f7f9fc] p-5 md:p-6">
 

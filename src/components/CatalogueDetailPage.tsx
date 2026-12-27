@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Package,
   SlidersHorizontal,
+  Shield,
   ZoomIn,
   FileText,
 } from "lucide-react";
@@ -16,6 +17,7 @@ import { Footer } from "@/components/Footer";
 import { PhotoGallery } from "@/components/PhotoGallery";
 import { getSiteChrome } from "@/lib/site-chrome";
 import { galleryImages } from "@/lib/gallery";
+import { ASK_WARRANTY, getWarranty, parseWarrantySpec } from "@/lib/product-warranty";
 import { formatPrice } from "@/lib/price";
 import { createWhatsAppUrl } from "@/lib/whatsapp";
 import { DELIVERY_DAYS, MIN_DELIVERY_PKR, getStockStatus, isStockLine, POLICY_PATH, RETURN_DAYS } from "@/lib/gamex-commerce";
@@ -65,7 +67,10 @@ export async function CatalogueDetailPage({
     : item.deliveryLimit === MIN_DELIVERY_PKR
       ? minimum
       : `${minimum} to ${formatPrice(item.deliveryLimit)}`;
-  const visibleSpecs = item.specs.filter((line) => !isStockLine(line));
+  const warranty = item.kind === "product" ? getWarranty(item.specs) : undefined;
+  const visibleSpecs = item.specs.filter(line =>
+    !isStockLine(line) && !(item.kind === "product" && parseWarrantySpec(line))
+  );
 
   const whatsapp = createWhatsAppUrl(
     `Hi GameX, I would like to inquire about ${item.name}.\nPrice: ${formatPrice(item.price)}\nhttps://gamex.pk${href}`
@@ -183,6 +188,24 @@ export async function CatalogueDetailPage({
                 {item.kind === "build" && item.price !== null ? "Starting price. " : ""}
                 {stock ?? "Contact GameX to confirm current availability."}
               </p>
+
+              {item.kind === "product" && (
+                <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold leading-5 text-slate-800">
+                  <Shield className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+                  {warranty ? warranty.label : (
+                    <a
+                      href={createWhatsAppUrl(
+                        `Hi GameX, please confirm the warranty for ${item.name}.\nhttps://gamex.pk${href}`
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-brand underline underline-offset-2"
+                    >
+                      {ASK_WARRANTY}
+                    </a>
+                  )}
+                </p>
+              )}
 
               {item.mixedBrands && (
                 <p className="mt-2 text-sm leading-5 text-slate-700">
