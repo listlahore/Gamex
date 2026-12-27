@@ -22,6 +22,12 @@ try {
     const { rowCount } = await client.query(update);
     console.log(`Saved confirmed availability for ${rowCount} unchanged PC builds.`);
   }
+  // One-time selection for the reviewed Used listings. No default for new uploads.
+  if (Date.now() < Date.parse("2026-12-28T00:00:00+05:00")) {
+    const warranty = await readFile(new URL("../drizzle/20261227_used_warranty.sql", import.meta.url), "utf8");
+    const { rowCount } = await client.query(warranty);
+    console.log(`Saved the 15-day warranty for ${rowCount} unchanged Used products.`);
+  }
   await client.query("COMMIT");
   console.log("GameX product SEO table verified.");
 } catch (error) {
