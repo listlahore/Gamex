@@ -1,4 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
+import { BuildOfferFields } from "@/components/admin/BuildOfferFields";
+import { buildParts } from "@/lib/build-specs";
 
 
 
@@ -462,6 +464,7 @@ export default async function EditBuildPage({
 
 
 
+          <input type="hidden" name="originalPrice" value={build.price ?? ""} />
           <div className="grid gap-6 md:grid-cols-2">
 
             <FormField
@@ -910,7 +913,7 @@ export default async function EditBuildPage({
 
                   defaultValue={
 
-                    build.specs.join(
+                    buildParts(build.specs).join(
 
                       "\n"
 
@@ -937,6 +940,8 @@ export default async function EditBuildPage({
           </div>
 
 
+
+          <BuildOfferFields key={build.id} specs={build.specs} />
 
           <EditImageSection
 

@@ -1,3 +1,4 @@
+import { BuildOfferFields } from "@/components/admin/BuildOfferFields";
 import type {
 
   ReactNode,
@@ -731,6 +732,8 @@ Ryzen 9 9950X3D
           </div>
 
 
+
+          <BuildOfferFields />
 
           <ImageInputs />
 

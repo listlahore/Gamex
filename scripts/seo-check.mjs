@@ -90,6 +90,34 @@ for (const invalid of [{warrantyType:"Other"}, {warrantyDuration:""}, {warrantyU
   assert.throws(() => saveWarranty({...customFields,...invalid}), /warranty/i);
 }
 
+// Custom builds use the same stock and warranty format as individual products.
+const buildFields = source("src/lib/build-specs.ts", {
+  "@/lib/gamex-commerce": co, "@/lib/product-warranty": warranty,
+});
+const components = ["CPU: Ryzen 5 3600 (Used)", "GPU: GTX 1660 Ti"];
+function saveBuildFields(values, previous = []) {
+  const form = new FormData();
+  form.set("specs",components.join("\n"));
+  for (const [key, value] of Object.entries(values)) form.set(key,value);
+  return buildFields.parseBuildSpecs(form,assert.fail,previous);
+}
+assert.deepEqual(saveBuildFields({stockStatus:"",warrantyType:""}),components);
+for (const [stockStatus, url] of Object.entries(co.STOCK_OPTIONS)) {
+  const saved = saveBuildFields({stockStatus,...customFields});
+  assert.deepEqual(buildFields.buildParts(saved),components);
+  assert.equal(co.stockOfferFields(saved,"CUSTOM BUILD").availability,"https://schema.org/"+url);
+  assert.equal(warranty.getWarranty(saved).label,"45 Days Checking Warranty");
+  assert.deepEqual(saveBuildFields({},saved),saved);
+  const edit = saveBuildFields({
+    specs:saved.join("\n"),stockStatus:"Pre-order",warrantyType:"No Warranty",
+  },saved);
+  assert.deepEqual(edit,[...components,"Availability: Pre-order","Warranty: No Warranty"]);
+  assert.deepEqual(saveBuildFields({stockStatus:"",warrantyType:""},edit),components);
+}
+assert.throws(() => saveBuildFields({stockStatus:"__proto__"}),/stock status/i);
+assert.throws(() => saveBuildFields({warrantyType:"GameX Warranty"}),/duration/i);
+assert.throws(() => saveBuildFields({specs:"Availability: In stock"}),/specification/i);
+
 const fixture = {
   id: "test-id", slug: "test-article", name: "MSI Sample",
   title: "Sample </script> heading", description: "Sample product",
@@ -302,4 +330,4 @@ const redirects=await source(originalConfig?.[1] ?? "next.config.ts").default.re
 assert.ok(redirects[0].source==="/build/pre-build-1" && redirects[0].destination==="https://gamex.pk/build-your-rig#ready-builds" && redirects[0].permanent);
 assert.ok(redirects.some(r=>r.source==="/delivery-and-returns.html" && r.destination===co.POLICY_URL&&r.permanent));
 assert.ok(redirects.some(r=>r.source==="/:path*"&&r.destination==="https://gamex.pk/:path*"&&r.permanent));
-console.log("PASS: delivery rates, mixed brands, policy, stock, condition, brand, product offers, article canonicals, eight categories, sitemap, redirects.");
+console.log("PASS: custom build stock and warranties, delivery rates, mixed brands, policy, stock, condition, brand, product offers, article canonicals, eight categories, sitemap, redirects.");

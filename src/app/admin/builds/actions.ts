@@ -10,6 +10,7 @@ import {
 
 } from "node:crypto";
 
+import { parseBuildSpecs } from "@/lib/build-specs";
 import { allocateCatalogueSlug } from "@/lib/catalogue-slugs";
 
 import {
@@ -734,20 +735,6 @@ export async function createBuild(
 
 
 
-  const specsText =
-
-    String(
-
-      formData.get(
-
-        "specs"
-
-      ) ?? ""
-
-    ).trim();
-
-
-
   const sortOrderRaw =
 
     String(
@@ -988,53 +975,7 @@ export async function createBuild(
 
 
 
-  const specs =
-
-    specsText
-
-      .split(
-
-        "\n"
-
-      )
-
-      .map(
-
-        (
-
-          spec
-
-        ) =>
-
-          spec.trim()
-
-      )
-
-      .filter(
-
-        Boolean
-
-      );
-
-
-
-  if (
-
-    specs.length ===
-
-    0
-
-  ) {
-
-    redirectNewBuildError(
-
-      "Add at least one specification."
-
-    );
-
-  }
-
-
+  const specs = parseBuildSpecs(formData, redirectNewBuildError);
 
   const sortOrder =
 
@@ -1482,20 +1423,6 @@ export async function updateBuild(
 
 
 
-  const specsText =
-
-    String(
-
-      formData.get(
-
-        "specs"
-
-      ) ?? ""
-
-    ).trim();
-
-
-
   const sortOrderRaw =
 
     String(
@@ -1776,55 +1703,16 @@ export async function updateBuild(
 
 
 
-  const specs =
-
-    specsText
-
-      .split(
-
-        "\n"
-
-      )
-
-      .map(
-
-        (
-
-          spec
-
-        ) =>
-
-          spec.trim()
-
-      )
-
-      .filter(
-
-        Boolean
-
-      );
-
-
-
-  if (
-
-    specs.length ===
-
-    0
-
-  ) {
-
-    redirectEditBuildError(
-
-      buildId,
-
-      "Add at least one specification."
-
-    );
-
-  }
-
-
+  const specs = parseBuildSpecs(
+    formData,
+    message => redirectEditBuildError(buildId, message),
+    existingBuild.specs
+  );
+  // Never write an unchanged starting price back from an older edit form.
+  const originalPrice = formData.has("originalPrice")
+    ? String(formData.get("originalPrice"))
+    : String(existingBuild.price ?? "");
+  const priceEdited = formData.has("price") && String(price ?? "") !== originalPrice;
 
   const sortOrder =
 
@@ -2028,7 +1916,7 @@ export async function updateBuild(
 
 
 
-      price,
+      ...(priceEdited ? { price } : {}),
 
 
 

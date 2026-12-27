@@ -67,9 +67,9 @@ export async function CatalogueDetailPage({
     : item.deliveryLimit === MIN_DELIVERY_PKR
       ? minimum
       : `${minimum} to ${formatPrice(item.deliveryLimit)}`;
-  const warranty = item.kind === "product" ? getWarranty(item.specs) : undefined;
+  const warranty = getWarranty(item.specs);
   const visibleSpecs = item.specs.filter(line =>
-    !isStockLine(line) && !(item.kind === "product" && parseWarrantySpec(line))
+    !isStockLine(line) && !parseWarrantySpec(line)
   );
 
   const whatsapp = createWhatsAppUrl(
@@ -189,23 +189,21 @@ export async function CatalogueDetailPage({
                 {stock ?? "Contact GameX to confirm current availability."}
               </p>
 
-              {item.kind === "product" && (
-                <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold leading-5 text-slate-800">
-                  <Shield className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
-                  {warranty ? warranty.label : (
-                    <a
-                      href={createWhatsAppUrl(
-                        `Hi GameX, please confirm the warranty for ${item.name}.\nhttps://gamex.pk${href}`
-                      )}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-brand underline underline-offset-2"
-                    >
-                      {ASK_WARRANTY}
-                    </a>
-                  )}
-                </p>
-              )}
+              <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold leading-5 text-slate-800">
+                <Shield className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+                {warranty ? warranty.label : (
+                  <a
+                    href={createWhatsAppUrl(
+                      `Hi GameX, please confirm the warranty for ${item.name}.\nhttps://gamex.pk${href}`
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-brand underline underline-offset-2"
+                  >
+                    {ASK_WARRANTY}
+                  </a>
+                )}
+              </p>
 
               {item.mixedBrands && (
                 <p className="mt-2 text-sm leading-5 text-slate-700">

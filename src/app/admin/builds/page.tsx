@@ -1,3 +1,5 @@
+import { getStockStatus } from "@/lib/gamex-commerce";
+import { getWarranty } from "@/lib/product-warranty";
 import Link from "next/link";
 
 import {
@@ -199,6 +201,16 @@ export default async function AdminBuildsPage() {
                                   build.id
                                 }
                               </p>
+                              <dl className="mt-2 space-y-1 text-xs text-slate-600">
+                                <div>
+                                  <dt className="inline font-semibold">Stock</dt>{" "}
+                                  <dd className="inline">{getStockStatus(build.specs) ?? "Not confirmed"}</dd>
+                                </div>
+                                <div>
+                                  <dt className="inline font-semibold">Warranty</dt>{" "}
+                                  <dd className="inline">{getWarranty(build.specs)?.label ?? "Not confirmed"}</dd>
+                                </div>
+                              </dl>
                             </div>
                           </div>
                         </td>
