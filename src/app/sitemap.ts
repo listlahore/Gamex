@@ -21,7 +21,7 @@ const SITE_URL = "https://gamex.pk";
 
 // The delivery policy and every detail page changed together. Keep this fixed
 // between releases so fetching the sitemap never advances lastmod by itself.
-const deliveryUpdated = new Date("2026-12-27T00:40:00+05:00");
+const deliveryUpdated = new Date("2026-12-28T17:04:00+05:00");
 const detailModified = (date: Date) => date > deliveryUpdated ? date : deliveryUpdated;
 
 export const dynamic = "force-dynamic";
@@ -147,6 +147,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         url: `${SITE_URL}/category/${category.slug}`,
         lastModified: new Date(Math.max(
           category.updatedAt.getTime(),
+          category.slug === "gaming-monitor" ? deliveryUpdated.getTime() : 0,
           updatedByCategory.get(category.slug)!.getTime()
         )),
         changeFrequency: "weekly",

@@ -53,11 +53,17 @@ import {
 export const dynamic =
   "force-dynamic";
 
-export const metadata: Metadata = {
-  title: { absolute: "Build Your Gaming PC in Pakistan | GameX" },
+const builderTitle = "Build Your Gaming PC in Pakistan | GameX";
+const builderDescription = "Build your custom gaming PC with GameX Pakistan. Choose components, calculate your total and request a quotation on WhatsApp.";
+const builderPreview = { title: builderTitle, description: builderDescription, images: ["/icon.png"] };
 
-  description:
-    "Build your custom gaming PC with GameX Pakistan. Choose components, calculate your total and request a quotation on WhatsApp.",
+export const metadata: Metadata = {
+  title: { absolute: builderTitle },
+  description: builderDescription,
+  openGraph: {
+    ...builderPreview, type: "website", locale: "en_PK", siteName: "GameX Pakistan", url: "/build-your-rig",
+  },
+  twitter: { ...builderPreview, card: "summary" },
 
   alternates: {
     canonical:

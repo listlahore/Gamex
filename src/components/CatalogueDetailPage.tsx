@@ -20,7 +20,7 @@ import { galleryImages } from "@/lib/gallery";
 import { ASK_WARRANTY, getWarranty, parseWarrantySpec } from "@/lib/product-warranty";
 import { formatPrice } from "@/lib/price";
 import { createWhatsAppUrl } from "@/lib/whatsapp";
-import { DELIVERY_DAYS, MIN_DELIVERY_PKR, getStockStatus, isStockLine, POLICY_PATH, RETURN_DAYS } from "@/lib/gamex-commerce";
+import { DELIVERY_DAYS, DISPATCH_TEXT, MIN_DELIVERY_PKR, getStockStatus, isStockLine, POLICY_PATH, RETURN_DAYS } from "@/lib/gamex-commerce";
 
 export type CatalogueDetailItem = {
   id: string;
@@ -215,7 +215,7 @@ export async function CatalogueDetailPage({
                 Delivery across Pakistan · {deliveryFee}
               </p>
               <p className="mt-1 text-xs leading-5 text-slate-600">
-                Estimated delivery in {DELIVERY_DAYS}.{" "}
+                {DISPATCH_TEXT} Estimated delivery in {DELIVERY_DAYS}.{" "}
                 {item.deliveryLimit !== MIN_DELIVERY_PKR && "Confirm the charge for your destination before ordering. "}
                 Report faulty items within {RETURN_DAYS} days of delivery. GameX covers return shipping for faulty items.{" "}
                 <Link href={POLICY_PATH} className="font-semibold text-brand underline">Delivery &amp; Return Policy</Link>

@@ -39,6 +39,11 @@ for (const [label, val] of Object.entries({"In stock":"InStock","Out of stock":"
 for(const bad of [[],["NEW"],["Availability: Unconfirmed"],["Availability: In stock","Availability: Out of stock"]]){
   assert.equal(co.stockOfferFields(bad,"New").availability,undefined);
 }
+for (const name of ["Sonic-C05 Black","Sonic-C05 White","Sonic C19 Black"]) {
+  assert.equal(co.getProductBrand(name,[]),"Sonic");
+}
+assert.equal(co.getProductBrand("Sonic-C05 Black",["Brand: Other"]),"Other");
+assert.equal(co.getProductBrand("H110 6th Gen",[]),undefined);
 assert.equal(co.getProductBrand("FROZN A620 PRO SE",[]),"ID-COOLING");
 assert.equal(co.getProductBrand("Ryzen 5 5600",[]),"AMD");
 assert.equal(co.getProductBrand("RTX 3080",["Brand: Gigabyte"]),"Gigabyte");
@@ -201,6 +206,9 @@ function verifyShipping(offer, amount) {
     ...(amount === 500 ? {value:500} : {minValue:500,maxValue:amount})
   });
   assert.equal(details.deliveryTime["@type"],"ShippingDeliveryTime");
+  assert.deepEqual(details.deliveryTime.handlingTime,{
+    "@type":"QuantitativeValue",minValue:0,maxValue:0,unitCode:"DAY"
+  });
   assert.deepEqual(details.deliveryTime.transitTime,{
     "@type":"QuantitativeValue",minValue:3,maxValue:4,unitCode:"DAY"
   });
@@ -223,6 +231,13 @@ for (const [category,name,limit,mixed] of [
   ["graphics-cards","ASUS RTX 3060",1500,false],
   ["power-supply","ATX 650W",1500,false],
   ["case","Gaming Case",1500,false],
+  ["gaming-monitor","ASUS TUF Gaming VG249QM5F 23.8-inch Full HD",3000,false],
+  ["gaming-monitor","MSI MAG 255F X24 24.5-inch Gaming Monitor",3000,false],
+  ["gaming-monitor","MSI MAG 275F E20 27-inch Gaming Monitor",3000,false],
+  ["gaming-monitor","ASUS 27″ QHD",3000,false],
+  ["gaming-monitor","ASUS 32-inch 240Hz",undefined,false],
+  ["gaming-monitor","ASUS VG27AQ5F",undefined,false],
+  ["accessories","27-inch monitor arm",undefined,false],
   ["accessories","ID-COOLING FROZN A620 PRO SE",1000,false],
   ["accessories","Thermalright Frozen Infinity 360 Black 360mm ARGB AIO Liquid CPU Cooler",1000,false],
   ["accessories","CPU Air Cooler",1000,false],
@@ -306,15 +321,19 @@ fixture.price=null;
 assert.equal((await getBuild())["@type"],"ItemPage");
 const category=source("src/app/category/[slug]/page.tsx",mocks);
 const labels=new Set();
-for(const slug of ["motherboard","graphics-cards","ram","case","storage","power-supply","processors","accessories"]){
+for(const slug of ["motherboard","graphics-cards","ram","case","storage","power-supply","processors","accessories","gaming-monitor"]){
   fixture.slug=slug;
   const meta=await category.generateMetadata({params:Promise.resolve({slug})});
   assert.equal(meta.alternates.canonical,"/category/"+slug);
   assert.equal(meta.title.absolute,meta.openGraph.title);
   assert.ok(meta.title.absolute.endsWith("in Pakistan | GameX"));
+  if (slug === "gaming-monitor") {
+    assert.equal(meta.title.absolute,"Gaming Monitor Prices in Pakistan | GameX");
+    assert.match(meta.description,/HDMI or DisplayPort/);
+  }
   labels.add(meta.title.absolute);
 }
-assert.equal(labels.size,8);
+assert.equal(labels.size,9);
 const site=source("src/app/sitemap.ts",mocks);
 const sitemapData=await site.default();
 const urls=sitemapData.map(x=>x.url);
@@ -330,4 +349,4 @@ const redirects=await source(originalConfig?.[1] ?? "next.config.ts").default.re
 assert.ok(redirects[0].source==="/build/pre-build-1" && redirects[0].destination==="https://gamex.pk/build-your-rig#ready-builds" && redirects[0].permanent);
 assert.ok(redirects.some(r=>r.source==="/delivery-and-returns.html" && r.destination===co.POLICY_URL&&r.permanent));
 assert.ok(redirects.some(r=>r.source==="/:path*"&&r.destination==="https://gamex.pk/:path*"&&r.permanent));
-console.log("PASS: custom build stock and warranties, delivery rates, mixed brands, policy, stock, condition, brand, product offers, article canonicals, eight categories, sitemap, redirects.");
+console.log("PASS: custom build stock and warranties, delivery rates, mixed brands, policy, stock, condition, brand, product offers, article canonicals, nine categories, sitemap, redirects.");

@@ -1,6 +1,7 @@
 export const POLICY_PATH = "/delivery-and-returns";
 export const POLICY_URL = "https://gamex.pk" + POLICY_PATH;
 export const RETURN_DAYS = 7;
+export const DISPATCH_TEXT = "We dispatch confirmed orders the same day.";
 const MIN_DAYS = 3;
 const MAX_DAYS = 4;
 export const DELIVERY_DAYS = `${MIN_DAYS}–${MAX_DAYS} days`;
@@ -17,6 +18,7 @@ export const DELIVERY_RATES = {
   gpu: { label: "Graphics cards", max: 1500 },
   psu: { label: "Power supplies", max: 1500 },
   case: { label: "Gaming cases", max: 1500 },
+  monitor: { label: "Monitors (23.8–27 inches)", max: 3000 },
   pc: { label: "Complete gaming PCs", max: 4000 },
 } as const;
 
@@ -30,6 +32,13 @@ export function productDeliveryLimit(category: string, name: string): number | u
     case "power-supply": return DELIVERY_RATES.psu.max;
     case "case": return DELIVERY_RATES.case.max;
     case "cpu-coolers": return DELIVERY_RATES.cooler.max;
+    case "gaming-monitor": {
+      // The 24-inch class includes 23.8-inch panels. Do not quote larger
+      // screens or infer a size from a model code or refresh rate.
+      const inches = name.match(/(?:^|\s)(\d{2}(?:\.\d+)?)\s*(?:[-‑–]?\s*(?:inch(?:es)?|in)\b|["″”])/i);
+      const size = Number(inches?.[1]);
+      return size >= 23.8 && size <= 27 ? DELIVERY_RATES.monitor.max : undefined;
+    }
     case "accessories":
       // The accessories category also contains controllers, covers and case fans.
       if (/\b(?:cover|bracket|mount|controller|replacement|adapter|kit)\b/i.test(name)) return;
@@ -57,6 +66,12 @@ export function offerShippingFields(limit: number | undefined) {
       },
       deliveryTime: {
         "@type": "ShippingDeliveryTime",
+        handlingTime: {
+          "@type": "QuantitativeValue",
+          minValue: 0,
+          maxValue: 0,
+          unitCode: "DAY",
+        },
         transitTime: {
           "@type": "QuantitativeValue",
           minValue: MIN_DAYS,
@@ -116,6 +131,7 @@ export function getProductBrand(name: string, specs: readonly string[], title?: 
   // Match full retail model names only. A chipset alone does not identify a board partner.
   if (/^GeForce RTX (?:3070(?: Ti)? GAMING OC 8G|3080 GAMING OC 10G|4060 Ti GAMING OC 16G|4070 GAMING OC 12G|4070 Ti SUPER GAMING OC 16G)$/i.test(label)) return "Gigabyte";
   if (/^Radeon RX (?:7700 XT GAMING OC 12G|7800 XT GAMING OC 16G|9070 XT GAMING OC 16G)$/i.test(label)) return "Gigabyte";
+  if (/^Sonic[ -]C(?:05|19) (?:Black|White)$/i.test(label)) return "Sonic";
   if (/^TUF B450M-PRO GAMING$/i.test(label)) return "ASUS";
   if (/^(?:B450M|(?:GTX|RTX) \d+(?:ti)?)\b/i.test(label)) {
     const partners = ["MSI", "Gigabyte", "ASUS"].filter((brand) =>

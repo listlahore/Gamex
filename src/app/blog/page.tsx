@@ -78,6 +78,7 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
+    images: ["/icon.png"],
     type:
       "website",
 
@@ -98,6 +99,7 @@ export const metadata: Metadata = {
   },
 
   twitter: {
+    images: ["/icon.png"],
     card:
       "summary",
 

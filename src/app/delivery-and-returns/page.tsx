@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { GAMEX_WHATSAPP_NUMBER } from "@/lib/whatsapp";
 import { formatPrice } from "@/lib/price";
-import { POLICY_PATH, RETURN_DAYS, DELIVERY_DAYS, DELIVERY_RATES, MIN_DELIVERY_PKR } from "@/lib/gamex-commerce";
+import { POLICY_PATH, RETURN_DAYS, DELIVERY_DAYS, DISPATCH_TEXT, DELIVERY_RATES, MIN_DELIVERY_PKR } from "@/lib/gamex-commerce";
 
 const description = `GameX delivers across Pakistan in about ${DELIVERY_DAYS} from ${formatPrice(MIN_DELIVERY_PKR)}. Report faulty items within ${RETURN_DAYS} days of delivery. GameX covers return shipping.`;
 
@@ -10,7 +10,8 @@ export const metadata: Metadata = {
   title: "Delivery & Return Policy",
   description,
   alternates: { canonical: POLICY_PATH },
-  openGraph: { type: "website", title: "Delivery & Return Policy | GameX Pakistan", description, url: POLICY_PATH },
+  openGraph: { type: "website", title: "Delivery & Return Policy | GameX Pakistan", description, url: POLICY_PATH, images: ["/icon.png"] },
+  twitter: { card: "summary", title: "Delivery & Return Policy | GameX Pakistan", description, images: ["/icon.png"] },
 };
 
 export default function DeliveryAndReturnsPage() {
@@ -26,6 +27,7 @@ export default function DeliveryAndReturnsPage() {
           <h2 className="text-xl font-bold text-slate-900">Delivery across Pakistan</h2>
           <dl className="mt-4 space-y-4 text-sm leading-6">
             <div><dt className="font-bold">Delivery area</dt><dd>All Pakistan.</dd></div>
+            <div><dt className="font-bold">Dispatch</dt><dd>{DISPATCH_TEXT}</dd></div>
             <div><dt className="font-bold">Estimated delivery</dt><dd>{DELIVERY_DAYS}. Delivery may vary by location and courier service.</dd></div>
           </dl>
           <h3 className="mt-5 text-base font-bold text-slate-900">Delivery charges</h3>
@@ -51,7 +53,7 @@ export default function DeliveryAndReturnsPage() {
             </tbody>
           </table>
           <p className="mt-3 text-sm leading-6 text-slate-600">
-            For other accessories or orders with several items, contact GameX for a delivery quote.
+            For other monitor sizes, unlisted accessories or orders with several items, contact GameX for a delivery quote.
           </p>
         </section>
         <section id="returns" className="mt-5 rounded-2xl border border-slate-200 p-5 sm:p-7">

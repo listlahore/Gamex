@@ -42,7 +42,7 @@ import { DEFAULT_HERO_CONTENT } from "@/lib/hero-content";
 import { getBlogHomepageData } from "@/lib/blog";
 const SITE_URL = "https://gamex.pk";
 const HOME_TITLE = "GameX Pakistan | Gaming PCs, Custom Builds & PC Accessories";
-const HOME_DESCRIPTION = "Shop gaming PCs, custom PC builds, graphics cards, processors, RAM, SSDs, gaming keyboards, mice, headsets and PC accessories in Pakistan from GameX.";
+const HOME_DESCRIPTION = "Shop gaming PCs, custom PC builds, graphics cards, gaming monitors, processors, RAM, SSDs and PC accessories in Pakistan from GameX.";
 export const metadata: Metadata = {
   title: { absolute: HOME_TITLE },
   description: HOME_DESCRIPTION,
@@ -52,11 +52,13 @@ export const metadata: Metadata = {
     locale: "en_PK",
     url: SITE_URL,
     siteName: "GameX Pakistan",
+    images: ["/icon.png"],
     title: HOME_TITLE,
     description: HOME_DESCRIPTION,
   },
   twitter: {
     card: "summary",
+    images: ["/icon.png"],
     title: HOME_TITLE,
     description: HOME_DESCRIPTION,
   },

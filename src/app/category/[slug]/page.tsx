@@ -46,6 +46,7 @@ async function getCategory(slug: string) {
 }
 
 const categoryDetails = new Map<string, [string, string]>([
+  ["gaming-monitor", ["Gaming Monitor Prices in Pakistan", "Compare gaming monitors by screen size, resolution and refresh rate. Check the maximum refresh rate over HDMI or DisplayPort before you choose."]],
   ["motherboard", ["Motherboard Prices in Pakistan", "Compare motherboard prices, CPU sockets, RAM slots and expansion options. Check that your processor and memory fit before you order."]],
   ["graphics-cards", ["Graphics Card Prices in Pakistan", "Compare GeForce and Radeon graphics cards by price, video memory and power requirements. Check the card length against your PC case."]],
   ["processors", ["Processor Prices in Pakistan", "Compare AMD Ryzen and Intel Core processor prices, core counts and clock speeds. Check your motherboard socket before upgrading."]],
@@ -99,14 +100,14 @@ export async function generateMetadata({
       images: [
         {
           url: "/icon.png",
-          width: 512,
-          height: 512,
-          alt: `${category.name} at GameX Pakistan`,
+          width: 1417,
+          height: 1110,
+          alt: "GameX Pakistan",
         },
       ],
     },
     twitter: {
-      card: "summary_large_image",
+      card: "summary",
       title: `${title} | GameX`,
       description,
       images: ["/icon.png"],
