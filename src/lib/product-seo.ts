@@ -38,3 +38,14 @@ export function searchDescription(copy: string, fallback: string) {
   const excerpt = Array.from(clean).slice(0, 157).join("");
   return (excerpt.replace(/\s+\S*$/, "").trim() || excerpt) + "…";
 }
+
+
+// Distinguish the separate new and used generic-memory listings without
+// changing their permanent URLs or the product names stored by the editor.
+export function productPageName(product: { name: string; category: string; tag: string }, brand?: string) {
+  const name = product.name;
+  if (product.category !== "ram" || !/^\d+\s*GB\s+DDR4\s+3200\s*MHz\s+Desktop RAM\b/i.test(name)) return name;
+  const tag = product.tag.trim().toLowerCase();
+  const condition = tag === "new" ? "New" : tag === "used" ? "Used" : "";
+  return [condition, brand, name].filter(Boolean).join(" ");
+}

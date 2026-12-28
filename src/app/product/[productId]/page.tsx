@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { and, eq, or } from "drizzle-orm";
 import { notFound, permanentRedirect } from "next/navigation";
 import { db } from "@/db";
-import { searchDescription } from "@/lib/product-seo";
+import { productPageName, searchDescription } from "@/lib/product-seo";
 import { catalogCategories, products, productSeo, catalogueUrlReservations } from "@/db/schema";
 import { CatalogueDetailPage } from "@/components/CatalogueDetailPage";
 import { getProductPath } from "@/lib/catalogue-paths";
@@ -218,6 +218,7 @@ export default async function ProductPage({
      ======================================================= */
 
   const brand = getProductBrand(product.name, product.specs, product.seo?.title);
+  const displayName = productPageName(product, brand);
   const deliveryLimit = productDeliveryLimit(product.category, product.name);
   const mixedBrands = !brand && !product.specs.some(isBrandLine) && (
     product.category === "ram" ||
@@ -225,7 +226,7 @@ export default async function ProductPage({
   );
   const pageDetails = {
     "@context": "https://schema.org",
-    name: product.name,
+    name: displayName,
     url: productUrl,
     image: galleryImages(product.image, product.images),
     description: product.seo?.description || (product.seo?.useExcerpt ? searchDescription(product.description ?? "", productPreview(product).description) : productPreview(product).description),
@@ -282,7 +283,7 @@ export default async function ProductPage({
       {
         "@type": "ListItem",
         position: 3,
-        name: product.name,
+        name: displayName,
         item: productUrl,
       },
     ],
@@ -346,7 +347,7 @@ export default async function ProductPage({
           kind: "product",
           deliveryLimit,
           mixedBrands,
-          name: product.name,
+          name: displayName,
           price: product.price,
           description: product.description,
           specs: brand && !product.specs.some(isBrandLine)

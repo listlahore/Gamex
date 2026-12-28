@@ -261,6 +261,23 @@ Object.assign(fixture,{name:"8GB DDR4 3200MHz Desktop RAM",category:"ram",specs:
 assert.equal((await detailsFor()).mixedBrands,false);
 assert.equal((await getProduct()).brand.name,"Crucial");
 Object.assign(fixture,originalProduct);
+// Generic 8GB and 16GB RAM pages have separate used and new products. Match
+// the visible heading and structured product name while preserving canonical URLs.
+for (const capacity of [8, 16]) {
+  const ramName = capacity + "GB DDR4 3200MHz Desktop RAM – PC4-25600 288-Pin UDIMM";
+  Object.assign(fixture,{name:ramName,category:"ram",tag:"Used",specs:[],seo:undefined});
+  const usedLabel = "Used " + ramName;
+  assert.equal((await detailsFor()).name,usedLabel);
+  assert.equal((await getProduct()).name,usedLabel);
+  const canonical = (await product.generateMetadata(productParams)).alternates.canonical;
+  Object.assign(fixture,{tag:"NEW",seo:{title:"Crucial " + capacity + "GB DDR4 3200MHz RAM Price in Pakistan | GameX"}});
+  const newLabel = "New Crucial " + ramName;
+  assert.equal((await detailsFor()).name,newLabel);
+  assert.equal((await getProduct()).name,newLabel);
+  assert.equal((await product.generateMetadata(productParams)).alternates.canonical,canonical);
+}
+delete fixture.seo;
+Object.assign(fixture,originalProduct);
 assert.deepEqual(p.offers.hasMerchantReturnPolicy,co.merchantReturnPolicy);
 assert.equal(p.offers.hasMerchantReturnPolicy.returnPolicyCategory,"https://schema.org/MerchantReturnFiniteReturnWindow");
 assert.equal(p.offers.hasMerchantReturnPolicy.merchantReturnDays,7);
