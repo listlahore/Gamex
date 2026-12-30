@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { and, eq, or } from "drizzle-orm";
 import { notFound, permanentRedirect } from "next/navigation";
 import { db } from "@/db";
-import { productPageName, searchDescription } from "@/lib/product-seo";
+import { merchantSku, productPageName, searchDescription } from "@/lib/product-seo";
 import { catalogCategories, products, productSeo, catalogueUrlReservations } from "@/db/schema";
 import { CatalogueDetailPage } from "@/components/CatalogueDetailPage";
 import { getProductPath } from "@/lib/catalogue-paths";
@@ -107,6 +107,24 @@ function productPreview(product: { name: string; tag: string; price: number | nu
   };
 }
 
+type ListedProduct = NonNullable<Awaited<ReturnType<typeof getProduct>>>;
+
+// Use the displayed offer for the price in a single "Buy ... for Rs. ..."
+// sentence. Never rewrite an editor's saved copy, shipping fees, instalments,
+// discounts or comparisons. Social previews and JSON-LD use this same result.
+function productDescription(product: ListedProduct, fallback: string) {
+  const copy = product.seo?.description;
+  if (!copy) {
+    return product.seo?.useExcerpt
+      ? searchDescription(product.description ?? "", fallback)
+      : fallback;
+  }
+  const priceSentence = /^(Buy [^.!?]+? for )Rs\.?\s*(?:\d{1,3}(?:,\d{3})+|\d+)(?= with \d+ (?:days?|months?|years?) (?:GameX )?warranty\b)/i;
+  if (!priceSentence.test(copy) || (copy.match(/\b(?:Rs\.?|PKR)\s*\d/gi) ?? []).length !== 1) return copy;
+  if (product.price === null) return fallback;
+  return copy.replace(priceSentence, "$1" + formatPrice(product.price));
+}
+
 export async function generateMetadata({
   params,
 }: ProductPageProps): Promise<Metadata> {
@@ -125,7 +143,7 @@ export async function generateMetadata({
 
   const defaults = productPreview(product);
   const title = product.seo?.title || defaults.title + " | GameX";
-  const description = product.seo?.description || (product.seo?.useExcerpt ? searchDescription(product.description ?? "", defaults.description) : defaults.description);
+  const description = productDescription(product, defaults.description);
   const keywords = [product.seo?.focusKeyword, ...(product.seo?.tags ?? [])].filter((word): word is string => !!word);
   const canonical = getProductPath(product);
 
@@ -229,7 +247,7 @@ export default async function ProductPage({
     name: displayName,
     url: productUrl,
     image: galleryImages(product.image, product.images),
-    description: product.seo?.description || (product.seo?.useExcerpt ? searchDescription(product.description ?? "", productPreview(product).description) : productPreview(product).description),
+    description: productDescription(product, productPreview(product).description),
   };
   // Price-on-request pages have no offer or reviews. Keep them indexable without
   // presenting them as priced merchant listings or fabricating a zero price.
@@ -239,7 +257,7 @@ export default async function ProductPage({
       ...pageDetails,
       "@type": "Product",
       "@id": `${productUrl}#product`,
-      sku: product.id,
+      sku: merchantSku("product", product.id),
       ...(brand ? { brand: { "@type": "Brand", name: brand } } : {}),
       category: categoryName,
       offers: {

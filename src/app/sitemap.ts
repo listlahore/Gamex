@@ -1,3 +1,4 @@
+import { merchantSku } from "@/lib/product-seo";
 import { articleModified } from "@/lib/build-guide";
 
 import type { MetadataRoute } from "next";
@@ -22,7 +23,14 @@ const SITE_URL = "https://gamex.pk";
 // The delivery policy and every detail page changed together. Keep this fixed
 // between releases so fetching the sitemap never advances lastmod by itself.
 const deliveryUpdated = new Date("2026-12-28T17:04:00+05:00");
-const detailModified = (date: Date) => date > deliveryUpdated ? date : deliveryUpdated;
+// Mark just the affected structured data and stale offer excerpt at release.
+const offerUpdate = new Date("2026-12-30T20:02:00+05:00");
+function detailModified(kind: "product" | "build", item: { id: string; slug: string | null; updatedAt: Date }) {
+  const changed = merchantSku(kind, item.id) !== item.id ||
+    (kind === "product" && item.slug === "ryzen-5-5600x");
+  const release = changed ? offerUpdate : deliveryUpdated;
+  return item.updatedAt > release ? item.updatedAt : release;
+}
 
 export const dynamic = "force-dynamic";
 
@@ -161,7 +169,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const productUrls: MetadataRoute.Sitemap =
     visibleProducts.map((product) => ({
       url: `${SITE_URL}${getProductPath(product)}`,
-      lastModified: detailModified(product.updatedAt),
+      lastModified: detailModified("product", product),
       changeFrequency: "weekly",
       priority: 0.9,
     }));
@@ -173,7 +181,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const buildUrls: MetadataRoute.Sitemap =
     visibleBuilds.map((build) => ({
       url: `${SITE_URL}${getBuildPath(build)}`,
-      lastModified: detailModified(build.updatedAt),
+      lastModified: detailModified("build", build),
       changeFrequency: "weekly",
       priority: 0.9,
     }));

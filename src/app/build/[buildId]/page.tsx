@@ -1,3 +1,4 @@
+import { merchantSku } from "@/lib/product-seo";
 import { buildLabel } from "@/lib/build-label";
 import { cache } from "react";
 import type { Metadata } from "next";
@@ -166,7 +167,7 @@ export default async function BuildPage({
       ...pageDetails,
       "@type": "Product",
       "@id": `${buildUrl}#product`,
-      sku: build.id,
+      sku: merchantSku("build", build.id),
       category: "Custom Gaming PC",
       brand: {
         "@type": "Brand",

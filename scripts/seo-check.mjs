@@ -220,6 +220,24 @@ assert.deepEqual(co.offerShippingFields(undefined),{});
 assert.deepEqual(co.offerShippingFields(0),{});
 const detailsFor = async () => (await product.default(productParams)).props.children[2].props.item;
 const originalProduct = {...fixture};
+const {merchantSku} = mocks["@/lib/product-seo"];
+const longId = "asus-tuf-gaming-vg249qm5f-23-8-inch-full-hd-260hz-oc-fast-ip-f19ba5c3";
+assert.equal(p.sku,fixture.id);
+assert.equal(merchantSku("product","a".repeat(50)),"a".repeat(50));
+for(const id of [longId, "b".repeat(51), "legacy id", "記憶體"]) {
+  const sku = merchantSku("product",id);
+  assert.match(sku,/^[A-Za-z0-9-]{1,50}$/);
+  assert.equal(sku,merchantSku("product",id));
+  assert.notEqual(sku,merchantSku("build",id));
+}
+assert.notEqual(merchantSku("product", longId),merchantSku("product", longId.slice(0,-1)+"4"));
+fixture.id = longId;
+const longProduct = await getProduct();
+assert.equal(longProduct.sku,merchantSku("product",longId));
+assert.equal(longProduct.url,p.url);
+assert.deepEqual(longProduct.offers,p.offers);
+assert.equal((await product.generateMetadata(productParams)).alternates.canonical,metadata.alternates.canonical);
+Object.assign(fixture, originalProduct);
 for (const [category,name,limit,mixed] of [
   ["processors","Ryzen 5 5600",500,false],
   ["ram","8GB DDR4 3200MHz Desktop RAM",500,true],
@@ -293,6 +311,23 @@ assert.equal(custom.title.absolute,"Custom | GameX");
 assert.equal(custom.openGraph.images[0].alt,"Black case");
 assert.deepEqual(custom.keywords,["PC","case"]);
 assert.equal((await getProduct()).description,"Exact copy");
+const oldCopy = "Buy a used AMD Ryzen 5 5600X for Rs. 35,000 with 1 Month GameX warranty. Same-day dispatch.";
+fixture.seo = { description: oldCopy };
+const refreshed = await product.generateMetadata(productParams);
+assert.equal(refreshed.description,oldCopy.replace("35,000","500"));
+assert.equal(refreshed.description,refreshed.openGraph.description);
+assert.equal(refreshed.description,refreshed.twitter.description);
+assert.equal(refreshed.description,(await getProduct()).description);
+assert.deepEqual((await getProduct()).offers,p.offers);
+assert.equal(fixture.seo.description,oldCopy);
+fixture.price = null;
+assert.match((await product.generateMetadata(productParams)).description,/Request a quote/);
+assert.equal((await getProduct()).offers,undefined);
+fixture.price = originalProduct.price;
+for(const copy of ["Delivery for Rs. 500 with 1 month warranty.", "Buy two for Rs. 10,000.",oldCopy + " Shipping Rs. 500."]) {
+  fixture.seo = {description:copy};
+  assert.equal((await product.generateMetadata(productParams)).description,copy);
+}
 fixture.seo={useExcerpt:true};
 assert.equal((await product.generateMetadata(productParams)).description,fixture.description);
 delete fixture.seo;
@@ -324,6 +359,10 @@ assert.ok(gaming.description.includes("starts at Rs. 50,000"));
 const getBuild=async()=>JSON.parse((await builds.default(buildParams)).props.children[0].props.dangerouslySetInnerHTML.__html);
 assert.equal((await getBuild()).name,"Gaming PC with Ryzen 5 5600X");
 verifyShipping((await getBuild()).offers,4000);
+assert.equal((await getBuild()).sku,fixture.id);
+fixture.id = longId;
+assert.equal((await getBuild()).sku,merchantSku("build",longId));
+fixture.id = originalProduct.id;
 assert.equal((await builds.default(buildParams)).props.children[2].props.item.deliveryLimit,4000);
 assert.deepEqual((await getBuild()).offers.hasMerchantReturnPolicy,co.merchantReturnPolicy);
 const labelsForBuilds=mocks["@/lib/build-label"];
@@ -358,6 +397,16 @@ const policyDate=sitemapData.find(x=>x.url===co.POLICY_URL).lastModified;
 assert.ok(policyDate instanceof Date);
 assert.ok(sitemapData.filter(x=>/\/(product|build)\//.test(x.url)).every(x=>x.lastModified>=policyDate));
 assert.ok(urls.includes(co.POLICY_URL));
+const detailDate = (data,kind) => data.find(x=>x.url.includes("/"+kind+"/")).lastModified;
+const beforeId = fixture.id;
+fixture.id = longId;
+const changedData = await site.default();
+assert.deepEqual(changedData.map(x=>x.url),urls);
+for (const kind of ["product","build"]) {
+  assert.ok(detailDate(changedData,kind)>policyDate);
+  assert.equal(detailDate(sitemapData,kind).getTime(),policyDate.getTime());
+}
+fixture.id = beforeId;
 assert.equal(urls.length,new Set(urls).size);
 assert.ok(urls.every(u=>u.startsWith("https://gamex.pk/")));
 // Hostinger wraps next.config.ts and moves the original to a sibling file.

@@ -1,3 +1,15 @@
+import { createHash } from "node:crypto";
+
+// Only the public Product.sku has a 50-character limit. Keep compliant IDs
+// verbatim. Use the full immutable ID to distinguish similar long model names
+// even if they share the same prefix. Never derive this from price or slug.
+export function merchantSku(kind: "product" | "build", id: string) {
+  if (/^[!-~]{1,50}$/.test(id)) return id;
+  const prefix = id.replace(/[^a-zA-Z0-9]+/g, "-").slice(0, 24).replace(/-+$/, "");
+  const key = createHash("sha256").update(kind + "/" + id).digest("hex").slice(0, 20);
+  return ["gx", kind === "product" ? "p" : "b", prefix, key].filter(Boolean).join("-");
+}
+
 export type ProductSeo = {
   useExcerpt: boolean;
   title: string;
