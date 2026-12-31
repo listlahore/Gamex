@@ -271,11 +271,8 @@ export default async function CategoryPage({
   };
 
   // Keep catalogue data, SEO and filters shared across all category layouts.
-  let sections = null;
-  if (category.slug === "processors" || category.slug === "ram" || category.slug === "storage") {
-    const { getCategorySections } = await import("../_processors/sections");
-    sections = await getCategorySections(category.slug, categoryProducts.length);
-  }
+  const { getCategorySections } = await import("../_processors/sections");
+  const sections = await getCategorySections(category.slug, categoryProducts.length);
 
   return (
     <>

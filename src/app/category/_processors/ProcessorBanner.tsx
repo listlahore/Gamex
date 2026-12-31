@@ -6,15 +6,60 @@ import intel from "./intelCPU.webp";
 import ddr4 from "./ddr4.webp";
 import sataHdd from "./sata-hdd.webp";
 import nvme from "./nvme.webp";
+import gpu from "./graphics-card.webp";
+import strix from "./strix.webp";
+import tuf from "./tuf.webp";
+import flow from "./flow.webp";
+import powerSupply from "./power-supply.webp";
+import gamexCooler from "./gamex-cooler.webp";
+import monitor from "./monitor.webp";
+import monitorBack from "./monitor-back.webp";
 import styles from "./banner.module.css";
 
+const hardware = {
+  "graphics-cards": {
+    label: "Graphics Cards", title: "Graphics Card", suffix: "Prices in Pakistan",
+    lead: "Compare NVIDIA GeForce and AMD Radeon GPUs", detail: " by price and video memory",
+    art: styles.gpus, photos: [gpu],
+  },
+  motherboard: {
+    label: "Motherboards", title: "Motherboard", suffix: "Prices in Pakistan",
+    lead: "Compare AMD and Intel motherboards", detail: " by socket, memory support and price",
+    art: styles.boards, photos: [tuf, strix],
+  },
+  case: {
+    label: "PC Cases", title: "Gaming PC Case", suffix: "Prices in Pakistan",
+    lead: "Compare gaming PC cases by size", detail: ", airflow and motherboard support",
+    art: styles.cases, photos: [flow],
+  },
+  "power-supply": {
+    label: "Power Supplies", title: "PC Power Supply", suffix: "Prices in Pakistan",
+    lead: "Compare power supplies by wattage", detail: " and efficiency rating",
+    art: styles.supplies, photos: [powerSupply],
+  },
+  accessories: {
+    label: "Accessories", title: "Gaming PC Accessories", suffix: "in Pakistan",
+    lead: "Browse CPU coolers and ARGB fans", detail: ", plus fan controllers and RAM covers",
+    art: styles.coolers, photos: [gamexCooler],
+  },
+  "gaming-monitor": {
+    label: "Gaming Monitors", title: "Gaming Monitor", suffix: "Prices in Pakistan",
+    lead: "Compare gaming monitors", detail: " by screen size, resolution and refresh rate",
+    art: styles.monitors, photos: [monitorBack, monitor],
+  },
+};
+
 const names = { processors: "Processors", ram: "RAM", storage: "Storage" };
-type BannerProps = { count: number; category: keyof typeof names };
+type BannerProps = { count: number; category: keyof typeof names | keyof typeof hardware };
 
 export function CategoryBanner({ count, category }: BannerProps) {
   const isRam = category === "ram";
   const isStorage = category === "storage";
-  const variant = isStorage ? styles.storage : isRam ? styles.ram : "";
+  const banner = category === "processors" || isRam || isStorage
+    ? { label: names[category] }
+    : hardware[category];
+  const item = "photos" in banner ? banner : null;
+  const variant = item ? styles.hardware : isStorage ? styles.storage : isRam ? styles.ram : "";
   return (
     <section className={[styles.mast, variant].filter(Boolean).join(" ")} aria-labelledby="pageTitle">
       <div aria-hidden="true" className={styles.artwork}>
@@ -53,9 +98,14 @@ export function CategoryBanner({ count, category }: BannerProps) {
           <ChevronRight aria-hidden="true" strokeWidth={1.9} />
           <Link href="/#products">Products</Link>
           <ChevronRight aria-hidden="true" strokeWidth={1.9} />
-          <span aria-current="page">{names[category]}</span>
+          <span aria-current="page">{banner.label}</span>
         </nav>
-        {isStorage ? (
+        {item ? (
+          <>
+            <h1 id="pageTitle">{item.title} <span>{item.suffix}</span></h1>
+            <p>{item.lead}<span className={styles.longSummary}>{item.detail}</span>.</p>
+          </>
+        ) : isStorage ? (
           <>
             <h1 id="pageTitle">SSD and NVMe <span>Prices in Pakistan</span></h1>
             <p>
@@ -96,7 +146,13 @@ export function CategoryBanner({ count, category }: BannerProps) {
               : "Products"}
           </span>
         </div>
-        {isStorage ? (
+        {item ? (
+          <div className={`${styles.hardwareArt} ${item.art}`} aria-hidden="true">
+            {item.photos.map(photo => (
+              <Image key={photo.src} alt="" src={photo} unoptimized loading="eager" />
+            ))}
+          </div>
+        ) : isStorage ? (
           <div className={styles.drives} aria-hidden="true">
             <Image className={styles.sataHdd} alt="" src={sataHdd} unoptimized loading="eager" />
             <div className={styles.nvme}>

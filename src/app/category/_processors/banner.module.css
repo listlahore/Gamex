@@ -128,7 +128,7 @@
 }
 
 @media (min-width: 640px) {
-  .footer a[href="#processor-top"], .footer a[href="#ram-top"], .footer a[href="#storage-top"] { margin-inline-end: clamp(0px, 720px - 50vw, 80px); }
+  .footer a[href^="#"][href$="-top"] { margin-inline-end: clamp(0px, 720px - 50vw, 80px); }
 }
 
 /* RAM banner */
@@ -273,3 +273,132 @@
 .storageGrid :global(.auto-rows-fr) :global(.group):hover img[src*="/oiimrilhwkkxwcdkg26y.png"] {
   transform:translate(-50%,-40.8%) rotate(-2deg) scale(1.03)
 }
+
+/* Additional categories share the same mast, navigation and catalogue shell. */
+.mast.hardware h1 { max-width: 64%; font-size: clamp(1.75rem,2.93vw,2.59rem); }
+.mast .hardwareArt {
+  position: absolute;
+  width: min(34%, 400px);
+  top: 50%;
+  right: 2.75%;
+  pointer-events: none;
+  isolation: isolate;
+  transform: translateY(-50%);
+}
+.mast .hardwareArt::before {
+  content: "";
+  position: absolute;
+  inset: -12% -16%;
+  background: radial-gradient(ellipse,#ff493d66 6%,#e900142e 52%,transparent 71%);
+  filter: blur(7px);
+}
+.mast .hardwareArt img {
+  position: relative;
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(1px 2px 1px #10050860) drop-shadow(5px 12px 9px #0009);
+}
+.mast .gpus { aspect-ratio: 1; transform: translateY(-53%) rotate(-7deg); }
+.mast .gpus::before { inset: 27% -16% 21%; }
+.mast .hardwareArt:not(.gpus) { height: 88%; }
+.mast .hardwareArt:not(.gpus) img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: contain;
+}
+.mast .boards img:first-child { transform: translate(-18%,-3%) rotate(-7deg) scale(.9); }
+.mast .boards img:last-child { transform: translateX(13%) rotate(5deg); }
+.mast .monitors img:first-child { transform: translate(19%,-5%) scale(.9); }
+.mast .monitors img:last-child { transform: translate(-12%,3%) scale(1.07); }
+.mast .cases img { filter: brightness(1.32) drop-shadow(0 0 1px #ffe4e6) drop-shadow(3px 10px 10px #0009); }
+.mast .supplies img { transform: scale(1.06); }
+.mast .coolers { filter: drop-shadow(5px 12px 9px #0009); }
+.mast .coolers img {
+  width: auto;
+  margin-inline: auto;
+  transform: translateY(2%) rotate(-6deg);
+  clip-path: polygon(17.1% 19.3%,60.5% 3.3%,76% 14%,77% 14%,87% 21%,87% 23%,89% 22.5%,87% 24%,84% 57%,85.7% 61%,83% 64%,69% 72%,69% 81%,69.4% 83%,54% 91.5%,34% 87%,33.6% 80%,30% 72%,19% 62%,17.5% 26%);
+}
+@media (max-width:1140px) {
+  .mast .hardwareArt { right: 1%; width: 35.5%; }
+}
+@media (min-width:640px) and (max-width:1010px) {
+  .mast .hardwareArt { right: 0; width: 35%; }
+  .mast.hardware h1 { font-size: 3.05vw; }
+  .mast.hardware .heroInner > p { text-wrap: balance; }
+  .mast .hardwareArt:not(.gpus) { max-height: 20vw; }
+}
+@media (max-width:639px) {
+  .mast.hardware h1 { max-width: 60%; font-size: clamp(1rem,5.25vw,2rem); line-height: 1.24; }
+  .mast.hardware .heroInner > p { max-width: 56%; }
+  .mast .hardwareArt { width: 42%; top: 44%; right: -2%; }
+  .mast .hardwareArt:not(.gpus) { height: min(51%,31vw); }
+  .mast .gpus { transform: translateY(-53%) rotate(-11deg); }
+}
+@media (max-width:485px) {
+  .mast .hardwareArt { top: 42%; width: 43%; }
+}
+@media (max-width:639px) {
+  .mast .hardwareArt.monitors { width: 37%; right: -.5%; height: min(48%,26vw); }
+}
+@media print {
+  .mast .hardwareArt { display: none; }
+}
+
+/* Keep model suffixes visible. Only use the extra column when cards have room. */
+@media (min-width:800px) and (max-width:1279px) {
+  .hardwareGrid :global(.auto-rows-fr) { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+.hardwareGrid :global(.auto-rows-fr) { grid-auto-rows: auto; }
+.hardwareGrid :global(.auto-rows-fr) [role="button"] h3 {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  font-size: .94rem;
+  line-height: 1.32;
+  letter-spacing: -.012em;
+  text-wrap: pretty;
+}
+.hardwareGrid :global(.auto-rows-fr) [role="button"] div:has(> h3) {
+  flex: 1 0 auto;
+  min-height: 2.5rem;
+}
+@media (max-width:639px) {
+  .hardwareGrid :global(.auto-rows-fr) [role="button"] h3 { font-size: 1rem; }
+  .hardwareGrid :global(.auto-rows-fr) [role="button"] div:has(> h3) { min-height: 0; }
+}
+.gpuGrid :global(.auto-rows-fr) img {
+  mix-blend-mode: multiply;
+  transform: translateY(var(--gpu-offset,0%)) scale(var(--gpu-fit,1));
+}
+@media (hover:hover) {
+  .gpuGrid :global(.auto-rows-fr) :global(.group):hover img {
+    transform: translateY(var(--gpu-offset,0%)) scale(calc(var(--gpu-fit,1) * 1.03));
+  }
+}
+
+/* Match the framing of each approved photo without affecting future replacements. */
+.gpuGrid img[src$="/syzsgedz36gsndk5sofl.png"] { --gpu-fit: 1.5; --gpu-offset: 6%; }
+.gpuGrid img[src$="/jfo4wh0ekmdrjz8xt7ir.png"] { --gpu-fit: 1.5; --gpu-offset: 6%; }
+.gpuGrid img[src$="/e1x4r91uhnqwrxnce8sv.png"] { --gpu-fit: 1.57; --gpu-offset: 6%; }
+.gpuGrid img[src$="/j3urhfjsm0hbw5wy81vv.png"] { --gpu-fit: 1.36; --gpu-offset: 7%; }
+.gpuGrid img[src$="/lf7mea81sxdijzp3zarm.png"] { --gpu-fit: 1.46; --gpu-offset: 5%; }
+.gpuGrid img[src$="/oqfojr51rkna3zbvw9k9.png"] { --gpu-fit: 1.45; --gpu-offset: 3%; }
+.gpuGrid img[src$="/gwny8cl6sine4ifet3ab.png"] { --gpu-fit: 1.53; --gpu-offset: 6%; }
+.gpuGrid img[src$="/dvtxt0dhinjqzhsw4pve.png"] { --gpu-fit: 1.55; --gpu-offset: 6%; }
+.gpuGrid img[src$="/ybkkq7ywthl4w1jhy4bb.png"] { --gpu-fit: 1.82; --gpu-offset: 6%; }
+.gpuGrid img[src$="/u6g8wl0f3sxajtzxgqqq.png"] { --gpu-fit: 1; --gpu-offset: 5%; }
+.gpuGrid img[src$="/sderq9pg0tp3qiiidkk8.png"] { --gpu-fit: 0.86; --gpu-offset: 6%; }
+.gpuGrid img[src$="/x02hfdfmsj2yvljdg6pn.jpg"] { position: absolute; inset: 0; object-fit: cover; }
+.gpuGrid img[src$="/tphk0ojsrtgflbymcwen.jpg"] { --gpu-fit: 1.5; --gpu-offset: 7%; }
+.gpuGrid img[src$="/qetc4iecvuianel5azuh.jpg"] { --gpu-fit: 1.15; --gpu-offset: 7%; }
+.gpuGrid img[src$="/pdbhjfxidzt5zcd5z610.png"] { --gpu-fit: 1; --gpu-offset: 6%; }
+.gpuGrid img[src$="/zuh3vdwuxzogjca27kat.png"] { --gpu-fit: 0.91; --gpu-offset: 7%; }
+.gpuGrid img[src$="/jnkl6juytba9vwjnhjnu.jpg"] { --gpu-fit: 1; --gpu-offset: 5%; }
+.gpuGrid img[src$="/c8yxqbvcc361gdxwhjtd.jpg"] { --gpu-fit: 1.49; --gpu-offset: -3%; }
+.gpuGrid img[src$="/nxlqgyh16nyktywvnens.jpg"] { --gpu-fit: 1.73; --gpu-offset: 6%; }
+.gpuGrid img[src$="/sjidcxoqwwyouo1ppcu9.jpg"] { --gpu-fit: 1.51; --gpu-offset: 0%; }
+.gpuGrid img[src$="/dodfcu59m6gcc4irivaw.jpg"] { --gpu-fit: 1.25; --gpu-offset: 6%; }

@@ -13,49 +13,11 @@ import { formatPrice } from "@/lib/price";
 import { CategoryBanner } from "./ProcessorBanner";
 import { SuggestedProducts } from "./SuggestedProducts";
 import styles from "./banner.module.css";
+import { selections, type PickedProduct } from "./selections";
 
-// The approved selection, short card titles and photo framing. All offer
-// details come from the same public catalogue as the main product grid.
-type PickedProduct = { slug: string; label: string; title: string; zoom?: number };
-
-const processorPicks: PickedProduct[] = [
-  { slug: "tuf-b450m-pro-gaming", label: "Motherboard", title: "ASUS TUF B450M-PRO Gaming" },
-  { slug: "frozn-a410-td", label: "CPU Cooler", title: "ID-COOLING FROZN A410 TD" },
-  { slug: "geforce-rtxtm-3070-gaming-oc-8g", label: "Graphics Card", title: "Gigabyte RTX 3070 Gaming OC 8GB", zoom: 1.48 },
-  { slug: "ddr4-16gb-3200mhz-2", label: "RAM", title: "Crucial 16GB DDR4 3200MHz" },
-  { slug: "gigabyte-b450m-ds3h", label: "Motherboard", title: "Gigabyte B450M DS3H" },
-  { slug: "thermalright-frozen-infinity-360-black", label: "CPU Cooler", title: "Thermalright Frozen Infinity 360 Black", zoom: 1.16 },
-  { slug: "tuf-gaming-650w-80-bronze", label: "Power Supply", title: "ASUS TUF Gaming 650W 80+ Bronze", zoom: 1.03 },
-  { slug: "id-cooling-flow-500-air-micro-atx-pc-case", label: "PC Case", title: "ID-COOLING Flow 500 Air" },
-];
-
-const ramPicks: PickedProduct[] = [
-  { slug: "tuf-b450m-pro-gaming", label: "Motherboard", title: "ASUS TUF B450M-PRO Gaming" },
-  { slug: "ryzen-5-5600", label: "Processor", title: "AMD Ryzen 5 5600" },
-  { slug: "bat-themed-ram-heatsink", label: "RAM Accessory", title: "Bat Themed RAM Heatsink" },
-  { slug: "512gb-nvme-gen-4", label: "Storage", title: "512GB NVMe Gen 4 SSD" },
-  { slug: "gigabyte-b450m-ds3h", label: "Motherboard", title: "Gigabyte B450M DS3H" },
-  { slug: "ryzen-5-3600", label: "Processor", title: "AMD Ryzen 5 3600" },
-  { slug: "ice-blade-argb-ram-heatsink", label: "RAM Accessory", title: "ICE Blade ARGB RAM Heatsink" },
-  { slug: "frozn-a410-td", label: "CPU Cooler", title: "ID-COOLING FROZN A410 TD" },
-];
-
-const storagePicks: PickedProduct[] = [
-  { slug: "gigabyte-b450m-ds3h", label: "Motherboard", title: "Gigabyte B450M DS3H" },
-  { slug: "ryzen-5-5600", label: "Processor", title: "AMD Ryzen 5 5600" },
-  { slug: "ddr4-16gb-3200mhz-2", label: "RAM", title: "16GB DDR4 3200MHz Desktop RAM" },
-  { slug: "geforce-rtxtm-3070-gaming-oc-8g", label: "Graphics Card", title: "Gigabyte RTX 3070 Gaming OC 8GB", zoom: 1.48 },
-  { slug: "tuf-b450m-pro-gaming", label: "Motherboard", title: "ASUS TUF B450M-PRO Gaming" },
-  { slug: "ryzen-5-3600", label: "Processor", title: "AMD Ryzen 5 3600" },
-  { slug: "frozn-a410-td", label: "CPU Cooler", title: "ID-COOLING FROZN A410 TD" },
-  { slug: "id-cooling-flow-500-air-micro-atx-pc-case", label: "PC Case", title: "ID-COOLING Flow 500 Air" },
-];
-
-const layouts = {
-  processors: { topId: "processor-top", picks: processorPicks },
-  ram: { topId: "ram-top", picks: ramPicks },
-  storage: { topId: "storage-top", picks: storagePicks },
-};
+function hasLayout(category: string): category is keyof typeof selections {
+  return Object.hasOwn(selections, category);
+}
 
 async function suggestions(picks: PickedProduct[]) {
   const visible = await db.select({
@@ -89,8 +51,22 @@ function home(href: string) {
   return href.startsWith("#") ? "/" + href : href;
 }
 
-export async function getCategorySections(category: keyof typeof layouts, count: number) {
-  const { topId, picks } = layouts[category];
+export async function getCategorySections(category: string, count: number) {
+  if (!hasLayout(category)) return null;
+
+  const topId = category === "processors" ? "processor-top" : `${category}-top`;
+  const picks = selections[category];
+  const gridClasses = {
+    processors: undefined,
+    ram: undefined,
+    storage: styles.storageGrid,
+    "graphics-cards": `${styles.hardwareGrid} ${styles.gpuGrid}`,
+    motherboard: styles.hardwareGrid,
+    case: styles.hardwareGrid,
+    "power-supply": styles.hardwareGrid,
+    accessories: styles.hardwareGrid,
+    "gaming-monitor": styles.hardwareGrid,
+  };
   const [[nav], links, [footer], navigation, socials, cards] = await Promise.all([
     db.select({
       brandText: navbarSettings.brandText, brandHref: navbarSettings.brandHref,
@@ -127,7 +103,7 @@ export async function getCategorySections(category: keyof typeof layouts, count:
         )}
       </div>
     ),
-    gridClass: category === "storage" ? styles.storageGrid : undefined,
+    gridClass: gridClasses[category],
     banner: <CategoryBanner category={category} count={count} />,
     suggestions: cards.length ? <SuggestedProducts items={cards} /> : null,
     footer: (
