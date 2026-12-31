@@ -270,12 +270,11 @@ export default async function CategoryPage({
     },
   };
 
-  // Load the homepage framing only for this category. The catalogue and SEO
-  // below remain shared, including the empty state and live product filters.
-  let processorSections = null;
-  if (category.slug === "processors") {
-    const { getProcessorSections } = await import("../_processors/sections");
-    processorSections = await getProcessorSections(categoryProducts.length);
+  // Keep catalogue data, SEO and filters shared across all category layouts.
+  let sections = null;
+  if (category.slug === "processors" || category.slug === "ram") {
+    const { getCategorySections } = await import("../_processors/sections");
+    sections = await getCategorySections(category.slug, categoryProducts.length);
   }
 
   return (
@@ -290,9 +289,9 @@ export default async function CategoryPage({
         }}
       />
 
-      {processorSections?.header}
+      {sections?.header}
       <main className="min-h-screen bg-[#fff8f8]">
-        {processorSections?.banner ?? (
+        {sections?.banner ?? (
         <section className="relative overflow-hidden border-b border-brand/10 bg-white">
           <div
             aria-hidden="true"
@@ -399,7 +398,7 @@ export default async function CategoryPage({
           </section>
         )}
 
-        {processorSections ? processorSections.suggestions : (
+        {sections ? sections.suggestions : (
         <section className="mx-auto max-w-7xl px-5 pb-12 md:px-8 md:pb-16">
           <div className="rounded-2xl border border-brand/10 bg-white p-6 md:p-8">
             {category.slug === "storage" ? (
@@ -443,7 +442,7 @@ export default async function CategoryPage({
         </section>
         )}
       </main>
-      {processorSections?.footer}
+      {sections?.footer}
     </>
   );
 }

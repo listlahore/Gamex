@@ -115,6 +115,7 @@
   line-height: 1.3;
   font-variant-numeric: tabular-nums;
 }
+.suggestions .cost .request {font-size: 16px; letter-spacing: -.02em}
 .suggestions .go {
   display: grid; place-items: center;
   width: 34px; height: 34px; border-radius: 10px; color: var(--red);
@@ -162,6 +163,7 @@
 }
 @media(max-width:639px) {
   .suggestions {--per-view:2}
+  .suggestions .cost .request {font-size: 13px; line-height: 1.2}
   .suggestions .heading {margin-bottom: 15px; gap: 6px}
   .suggestions h2 {font-size: 18px}
 }

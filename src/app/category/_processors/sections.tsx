@@ -10,13 +10,15 @@ import { ScrollProgress } from "@/components/ui";
 import { getStockStatus } from "@/lib/gamex-commerce";
 import { getProductPath } from "@/lib/catalogue-paths";
 import { formatPrice } from "@/lib/price";
-import { ProcessorBanner } from "./ProcessorBanner";
+import { CategoryBanner } from "./ProcessorBanner";
 import { SuggestedProducts } from "./SuggestedProducts";
 import styles from "./banner.module.css";
 
 // The approved selection, short card titles and photo framing. All offer
 // details come from the same public catalogue as the main product grid.
-const picks = [
+type PickedProduct = { slug: string; label: string; title: string; zoom?: number };
+
+const processorPicks: PickedProduct[] = [
   { slug: "tuf-b450m-pro-gaming", label: "Motherboard", title: "ASUS TUF B450M-PRO Gaming" },
   { slug: "frozn-a410-td", label: "CPU Cooler", title: "ID-COOLING FROZN A410 TD" },
   { slug: "geforce-rtxtm-3070-gaming-oc-8g", label: "Graphics Card", title: "Gigabyte RTX 3070 Gaming OC 8GB", zoom: 1.48 },
@@ -27,7 +29,18 @@ const picks = [
   { slug: "id-cooling-flow-500-air-micro-atx-pc-case", label: "PC Case", title: "ID-COOLING Flow 500 Air" },
 ];
 
-async function suggestions() {
+const ramPicks: PickedProduct[] = [
+  { slug: "tuf-b450m-pro-gaming", label: "Motherboard", title: "ASUS TUF B450M-PRO Gaming" },
+  { slug: "ryzen-5-5600", label: "Processor", title: "AMD Ryzen 5 5600" },
+  { slug: "bat-themed-ram-heatsink", label: "RAM Accessory", title: "Bat Themed RAM Heatsink" },
+  { slug: "512gb-nvme-gen-4", label: "Storage", title: "512GB NVMe Gen 4 SSD" },
+  { slug: "gigabyte-b450m-ds3h", label: "Motherboard", title: "Gigabyte B450M DS3H" },
+  { slug: "ryzen-5-3600", label: "Processor", title: "AMD Ryzen 5 3600" },
+  { slug: "ice-blade-argb-ram-heatsink", label: "RAM Accessory", title: "ICE Blade ARGB RAM Heatsink" },
+  { slug: "frozn-a410-td", label: "CPU Cooler", title: "ID-COOLING FROZN A410 TD" },
+];
+
+async function suggestions(picks: PickedProduct[]) {
   const visible = await db.select({
     id: products.id, slug: products.slug, price: products.price,
     tag: products.tag, image: products.image, specs: products.specs,
@@ -49,6 +62,7 @@ async function suggestions() {
     return [{
       title: pick.title, label: pick.label, zoom: pick.zoom ?? 1,
       href: getProductPath(item), price: formatPrice(item.price), condition: item.tag, image,
+      priceOnRequest: item.price == null,
     }];
   });
 }
@@ -58,7 +72,8 @@ function home(href: string) {
   return href.startsWith("#") ? "/" + href : href;
 }
 
-export async function getProcessorSections(count: number) {
+export async function getCategorySections(category: "processors" | "ram", count: number) {
+  const topId = category === "ram" ? "ram-top" : "processor-top";
   const [[nav], links, [footer], navigation, socials, cards] = await Promise.all([
     db.select({
       brandText: navbarSettings.brandText, brandHref: navbarSettings.brandHref,
@@ -76,14 +91,14 @@ export async function getProcessorSections(count: number) {
     db.select({ id: footerSocialLinks.id, platform: footerSocialLinks.platform, url: footerSocialLinks.url })
       .from(footerSocialLinks).where(eq(footerSocialLinks.isVisible, true))
       .orderBy(asc(footerSocialLinks.sortOrder), asc(footerSocialLinks.id)),
-    suggestions(),
+    suggestions(category === "ram" ? ramPicks : processorPicks),
   ]);
 
   const content = footer ?? DEFAULT_FOOTER_CONTENT;
   const footerNav = footer || navigation.length ? navigation : DEFAULT_FOOTER_LINKS;
   return {
     header: (
-      <div id="processor-top" className={styles.navbar}>
+      <div id={topId} className={styles.navbar}>
         <ScrollProgress />
         {nav?.isVisible !== false && (
           <div className="h-16 md:h-20">
@@ -95,13 +110,13 @@ export async function getProcessorSections(count: number) {
         )}
       </div>
     ),
-    banner: <ProcessorBanner count={count} />,
+    banner: <CategoryBanner category={category} count={count} />,
     suggestions: cards.length ? <SuggestedProducts items={cards} /> : null,
     footer: (
       <div className={styles.footer}>
         <Footer
           content={{ ...content, brandHref: home(content.brandHref), ctaHref: home(content.ctaHref),
-            backToTopHref: content.backToTopHref === "#home" ? "#processor-top" : content.backToTopHref }}
+            backToTopHref: content.backToTopHref === "#home" ? `#${topId}` : content.backToTopHref }}
           links={footerNav.map(link => ({ ...link, href: home(link.href) }))}
           socialLinks={footer || socials.length ? socials : undefined}
         />

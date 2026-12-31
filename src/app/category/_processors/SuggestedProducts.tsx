@@ -13,6 +13,7 @@ type Suggestion = {
   title: string;
   label: string;
   price: string;
+  priceOnRequest: boolean;
   condition: string;
   zoom: number;
 };
@@ -196,7 +197,7 @@ export function SuggestedProducts({ items }: { items: Suggestion[] }) {
                     <span className={styles.category}>{item.label}</span>
                     <h3>{item.title}</h3>
                     <div className={styles.cost}>
-                      <span>{item.price}</span>
+                      <span className={item.priceOnRequest ? styles.request : undefined}>{item.price}</span>
                       <span className={styles.go}><ArrowUpRight size={17} strokeWidth={2.15} /></span>
                     </div>
                   </div>

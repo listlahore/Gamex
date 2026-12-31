@@ -3,11 +3,15 @@ import Link from "next/link";
 import { ArrowLeft, ChevronRight, House } from "lucide-react";
 import amd from "./amdCPU.webp";
 import intel from "./intelCPU.webp";
+import ddr4 from "./ddr4.webp";
 import styles from "./banner.module.css";
 
-export function ProcessorBanner({ count }: { count: number }) {
+type BannerProps = { count: number; category: "processors" | "ram" };
+
+export function CategoryBanner({ count, category }: BannerProps) {
+  const isRam = category === "ram";
   return (
-    <section className={styles.mast} aria-labelledby="pageTitle">
+    <section className={isRam ? `${styles.mast} ${styles.ram}` : styles.mast} aria-labelledby="pageTitle">
       <div aria-hidden="true" className={styles.artwork}>
         <div className={styles.slants} />
         <div className={styles.dots} />
@@ -44,13 +48,25 @@ export function ProcessorBanner({ count }: { count: number }) {
           <ChevronRight aria-hidden="true" strokeWidth={1.9} />
           <Link href="/#products">Products</Link>
           <ChevronRight aria-hidden="true" strokeWidth={1.9} />
-          <span aria-current="page">Processors</span>
+          <span aria-current="page">{isRam ? "RAM" : "Processors"}</span>
         </nav>
-        <h1 id="pageTitle">Processor Prices <span>in Pakistan</span></h1>
-        <p>
-          Compare AMD Ryzen and Intel Core CPUs
-          <span className={styles.longSummary}> by price, cores and clock speed</span>.
-        </p>
+        {isRam ? (
+          <>
+            <h1 id="pageTitle"><span className={styles.desktopWord}>Desktop </span>RAM Prices <span>in Pakistan</span></h1>
+            <p>
+              Compare new and used DDR4 RAM
+              <span className={styles.longSummary}> by capacity, speed and price</span>.
+            </p>
+          </>
+        ) : (
+          <>
+            <h1 id="pageTitle">Processor Prices <span>in Pakistan</span></h1>
+            <p>
+              Compare AMD Ryzen and Intel Core CPUs
+              <span className={styles.longSummary}> by price, cores and clock speed</span>.
+            </p>
+          </>
+        )}
         <div className={styles.actions}>
           <Link
             href="/#products"
@@ -67,10 +83,17 @@ export function ProcessorBanner({ count }: { count: number }) {
               : "Products"}
           </span>
         </div>
-        <div className={styles.chips} aria-hidden="true">
-          <Image className={styles.intelCPU} alt="" src={intel} unoptimized loading="eager" />
-          <Image className={styles.amdCPU} alt="" src={amd} unoptimized loading="eager" />
-        </div>
+        {isRam ? (
+          <div className={styles.modules} aria-hidden="true">
+            <Image className={styles.ramBack} alt="" src={ddr4} unoptimized loading="eager" />
+            <Image className={styles.ramFront} alt="" src={ddr4} unoptimized loading="eager" />
+          </div>
+        ) : (
+          <div className={styles.chips} aria-hidden="true">
+            <Image className={styles.intelCPU} alt="" src={intel} unoptimized loading="eager" />
+            <Image className={styles.amdCPU} alt="" src={amd} unoptimized loading="eager" />
+          </div>
+        )}
       </div>
     </section>
   );

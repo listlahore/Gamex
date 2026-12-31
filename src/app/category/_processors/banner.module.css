@@ -128,5 +128,61 @@
 }
 
 @media (min-width: 640px) {
-  .footer a[href="#processor-top"] { margin-inline-end: clamp(0px, 720px - 50vw, 80px); }
+  .footer a[href="#processor-top"], .footer a[href="#ram-top"] { margin-inline-end: clamp(0px, 720px - 50vw, 80px); }
 }
+
+/* RAM banner */
+.mast .modules {
+  position: absolute;
+  top: 50%;
+  right: 2.8%;
+  width: min(35%, 394px);
+  aspect-ratio: 1.82;
+  transform: translateY(-50%);
+  isolation: isolate;
+  pointer-events: none;
+}
+.mast .modules:before {
+  content: "";
+  position: absolute;
+  inset: 10% -8% -9%;
+  background: radial-gradient(ellipse, #ff283039, transparent 70%);
+  filter: blur(8px);
+}
+.mast .modules img {
+  pointer-events: none;
+  width: 81%;
+  position: absolute;
+  height: auto;
+  transform: translateY(-50%) rotate(8deg);
+  filter: drop-shadow(1px 3px 0 #251814) drop-shadow(3px 9px 9px #0009);
+}
+.mast .ramBack {left: 0;top: 34%}
+.mast .ramFront {right: 0;top: 64%}
+@media(max-width:1140px) {
+  .mast .modules {right: .8%; width:36%}
+  .mast .modules img {transform:translateY(-50%) rotate(5deg)}
+}
+@media(min-width:640px) and (max-width:1010px) {
+  .mast .modules {right: -.5%; width:35%}
+  .mast.ram h1{font-size:3.12vw}
+}
+@media(min-width:640px) and (max-width:789px) {
+  .mast .modules img {transform:translateY(-50%) rotate(1deg)}
+  .mast .modules {width:36%}
+}
+@media(max-width:639px){
+  .mast.ram .desktopWord {display:none}
+  .mast.ram h1 {font-size:clamp(1.25rem, 5.9vw, 2rem);line-height:1.24;}
+  .mast .modules {width:41%; top:40%;right:-1.6%}
+  .mast .modules img {transform:translateY(-50%) rotate(-4deg); width:87%}
+  .mast .ramBack {top:30%}
+  .mast .ramFront {top:71%}
+}
+@media(max-width:485px) {
+  .mast .modules {top:43%;right:-2%}
+  .mast.ram .heroInner > p {max-width:57%}
+  .mast .ramBack {top:27%}
+  .mast .ramFront {top:73%}
+}
+@media print { .mast .modules {display:none} }
