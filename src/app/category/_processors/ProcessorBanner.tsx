@@ -1,0 +1,77 @@
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowLeft, ChevronRight, House } from "lucide-react";
+import amd from "./amdCPU.webp";
+import intel from "./intelCPU.webp";
+import styles from "./banner.module.css";
+
+export function ProcessorBanner({ count }: { count: number }) {
+  return (
+    <section className={styles.mast} aria-labelledby="pageTitle">
+      <div aria-hidden="true" className={styles.artwork}>
+        <div className={styles.slants} />
+        <div className={styles.dots} />
+        <svg className={styles.traces} viewBox="0 0 930 250" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gx-cpu-fade" gradientUnits="userSpaceOnUse" x1="4" y1="0" x2="900" y2="0"><stop stopColor="#997e80" stopOpacity="0"/><stop offset=".36" stopColor="#ff9f9c" stopOpacity=".38"/><stop offset=".55" stopColor="#ffb1ac" stopOpacity=".15"/><stop offset="1" stopColor="#e85a56" stopOpacity=".55"/></linearGradient><pattern id="gx-cpu-pins" x="0" y="0" width="10" height="10" patternUnits="userSpaceOnUse">
+          <circle cx="3" cy="3" r="1" fill="#ece6ef" opacity=".28"/></pattern>
+        <g id="gx-cpu-board" stroke="url(#gx-cpu-fade)" strokeWidth="1.2">
+          <path d="M40 23h186l83 83h158l56-56h184l26-26h158M25 33h197l83 83h164l56-56h190l26-26h200M10 43h208l84 84h170l58-58h192l24-24h199"/>
+          <path d="M105 54h104l84 84h160m115-56h164l24-24h142M10 64h194l89 89h130m228-24h165l56-56h60M8 74h191l91 91h80m330-67h96l39-39"/>
+          <path d="M10 129h195l73 73h112l21-21h179m90-30h100l31 31h120M4 139h196l73 73h121l22-22h132m96-32h121l36 36h129M29 149h165l73 73h130l23-23h95m149-32h94l38 38h153"/>
+          <path d="M28 159h158l71 71m460-114h97l35-35h60m-238 22h99l27-27m-130 102h85l40 40h84M29 94h114l26 26h38m-38 94h52l35 36m397-59h84l51 51h150M6 235h126l26-26h29"/>
+          <path d="M173 0l70 0 79 79h34m-316-67h198l83 82h56m-115-96 54 54h93m199 88h180l32 32h80m-126-32h56l17-17h63"/>
+        </g></defs>
+        <use href="#gx-cpu-board"/>
+          <path fill="url(#gx-cpu-pins)" d="M305 0h92v44h-92zM677 217h83v33h-83zM875 93h55v59h-55zM118 164h47v40h-47z"/>
+        <g fill="#ff5352">
+          <circle cx="293" cy="138" r="2.2"/>
+          <circle cx="356" cy="79" r="2.4"/>
+          <circle cx="290" cy="165" r="2.6"/>
+          <circle cx="377" cy="94" r="2.3"/>
+          <circle cx="796" cy="98" r="2.4"/>
+          <circle cx="816" cy="129" r="2.6"/>
+          <circle cx="849" cy="81" r="2.6"/>
+          <circle cx="207" cy="120" r="2.2"/>
+          <circle cx="257" cy="230" r="2"/>
+          <circle cx="835" cy="59" r="2.6"/>
+          <circle cx="788" cy="242" r="2.6"/>
+          <circle cx="900" cy="172" r="2"/>
+        </g>
+      </svg>
+      </div>
+      <div className={styles.heroInner}>
+        <nav aria-label="Breadcrumb" className={styles.crumbs}>
+          <Link href="/"><House aria-hidden="true" strokeWidth={1.9} /> Home</Link>
+          <ChevronRight aria-hidden="true" strokeWidth={1.9} />
+          <Link href="/#products">Products</Link>
+          <ChevronRight aria-hidden="true" strokeWidth={1.9} />
+          <span aria-current="page">Processors</span>
+        </nav>
+        <h1 id="pageTitle">Processor Prices <span>in Pakistan</span></h1>
+        <p>
+          Compare AMD Ryzen and Intel Core CPUs
+          <span className={styles.longSummary}> by price, cores and clock speed</span>.
+        </p>
+        <div className={styles.actions}>
+          <Link
+            href="/#products"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand px-5 py-3 text-xs font-bold uppercase tracking-wider text-white transition-all hover:-translate-y-0.5 hover:bg-brand-soft"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            All Products
+          </Link>
+
+          <span className="rounded-xl border border-brand/10 bg-[#fff8f8] px-4 py-3 text-xs font-bold text-slate-600">
+            {count}{" "}
+            {count === 1
+              ? "Product"
+              : "Products"}
+          </span>
+        </div>
+        <div className={styles.chips} aria-hidden="true">
+          <Image className={styles.intelCPU} alt="" src={intel} unoptimized loading="eager" />
+          <Image className={styles.amdCPU} alt="" src={amd} unoptimized loading="eager" />
+        </div>
+      </div>
+    </section>
+  );
+}
