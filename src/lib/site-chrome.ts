@@ -1,7 +1,8 @@
 import { cache } from "react";
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, or } from "drizzle-orm";
 import { db } from "@/db";
 import {
+  catalogCategories,
   navbarSettings,
   navbarLinks,
   footerSettings,
@@ -14,11 +15,26 @@ import {
   DEFAULT_FOOTER_LINKS,
   DEFAULT_FOOTER_SOCIAL_LINKS,
 } from "@/components/Footer";
+
+export function getPublicProductCategories() {
+  return db
+    .select({
+      id: catalogCategories.slug,
+      label: catalogCategories.name,
+    })
+    .from(catalogCategories)
+    .where(and(
+      eq(catalogCategories.isVisible, true),
+      or(eq(catalogCategories.appliesTo, "product"), eq(catalogCategories.appliesTo, "both"))
+    ))
+    .orderBy(asc(catalogCategories.sortOrder), asc(catalogCategories.id));
+}
+
 function pageHref(href: string) {
   return href.startsWith("#") ? `/${href}` : href;
 }
 export const getSiteChrome = cache(async () => {
-  const [navRows, navLinks, footerRows, links, socials] = await Promise.all([
+  const [navRows, navLinks, footerRows, links, socials, categories] = await Promise.all([
     db.select()
       .from(navbarSettings)
       .where(eq(navbarSettings.id, "main"))
@@ -51,10 +67,12 @@ export const getSiteChrome = cache(async () => {
       .from(footerSocialLinks)
       .where(eq(footerSocialLinks.isVisible, true))
       .orderBy(asc(footerSocialLinks.sortOrder), asc(footerSocialLinks.id)),
+    getPublicProductCategories(),
   ]);
   const nav = navRows[0] ?? DEFAULT_NAVBAR_SETTINGS;
   const footer = footerRows[0] ?? DEFAULT_FOOTER_CONTENT;
   return {
+    categories,
     navbar: {
       ...nav,
       brandHref: pageHref(nav.brandHref),

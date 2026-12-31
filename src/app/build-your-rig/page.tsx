@@ -615,6 +615,7 @@ export default async function BuildYourRigPage() {
       <ScrollProgress />
 
       <Navbar
+        categories={catalogCategoryRows.map(({ slug, name }) => ({ id: slug, label: name }))}
         settings={
           navbarContent
         }

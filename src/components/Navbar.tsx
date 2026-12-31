@@ -1,6 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { PublicCategory } from "@/components/Products";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Menu, Search, X, Zap } from "lucide-react";
 import { WebsiteSearch } from "@/components/WebsiteSearch";
@@ -42,13 +44,25 @@ export const DEFAULT_NAVBAR_LINKS: PublicNavbarLink[] = [
 function isExternalLink(href: string) {
   return href.startsWith("https://") || href.startsWith("http://");
 }
-function mobileHref(href: string) {
-  return href.startsWith("#") ? `/${href}` : href;
+function mobileMenuLinks(categories: readonly PublicCategory[]): PublicNavbarLink[] {
+  // Keep the shop's category order after the builder and Graphics Cards.
+  const gpu = categories.find(category => category.id === "graphics-cards");
+  const others = categories.filter(category => category.id !== "graphics-cards" && category.id !== "all");
+  const ordered = gpu ? [gpu, ...others] : others;
+  return [
+    { id: "mobile-builder", label: "Build Your Rig", href: "/build-your-rig" },
+    ...ordered.map(({ id, label }) => ({
+      id: `category-${id}`, label, href: `/category/${encodeURIComponent(id)}`,
+    })),
+  ];
 }
-export function Navbar({ settings = DEFAULT_NAVBAR_SETTINGS, links = DEFAULT_NAVBAR_LINKS }: {
+
+export function Navbar({ settings = DEFAULT_NAVBAR_SETTINGS, links = DEFAULT_NAVBAR_LINKS, categories }: {
   settings?: NavbarSettingsContent;
   links?: PublicNavbarLink[];
+  categories: readonly PublicCategory[];
 }) {
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("#home");
@@ -57,24 +71,6 @@ export function Navbar({ settings = DEFAULT_NAVBAR_SETTINGS, links = DEFAULT_NAV
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const closeSearch = useCallback(() => setSearchOpen(false), []);
   const logoSrc = settings.logoImage?.trim() ? settings.logoImage : gamexLogo.src;
-  const requiredMobileLinks: PublicNavbarLink[] = [
-    { id: "mobile-products", label: "Products", href: "/#products" },
-    { id: "mobile-categories", label: "Categories", href: "/#products" },
-    { id: "mobile-rigs", label: "Rigs", href: "/#builds" },
-    { id: "mobile-builder", label: "Build Your Rig", href: "/build-your-rig" },
-    { id: "mobile-contact", label: "Contact Us", href: "/#contact" },
-  ];
-  const mobileLinks = [
-    ...requiredMobileLinks,
-    ...links.filter((link) => {
-      const href = mobileHref(link.href);
-      const label = link.label.trim().toLowerCase();
-      return !requiredMobileLinks.some((required) => required.href === href) &&
-        !["products", "categories", "rigs", "custom builds", "build your rig", "contact", "contact us"].includes(label);
-    }),
-  ];
-  const customMobileCta = settings.ctaVisible && settings.ctaText.trim().toLowerCase() !== "build your rig" &&
-    !mobileLinks.some((link) => mobileHref(link.href) === mobileHref(settings.ctaHref) && link.label === settings.ctaText);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
     onScroll();
@@ -109,7 +105,7 @@ export function Navbar({ settings = DEFAULT_NAVBAR_SETTINGS, links = DEFAULT_NAV
     document.body.style.overflow = "hidden";
     const frame = window.requestAnimationFrame(() => {
       mobileMenuRef.current?.scrollTo({ top: 0 });
-      mobileMenuRef.current?.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
+      mobileMenuRef.current?.querySelector<HTMLAnchorElement>("a[href]")?.focus({ preventScroll: true });
     });
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -140,11 +136,6 @@ export function Navbar({ settings = DEFAULT_NAVBAR_SETTINGS, links = DEFAULT_NAV
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [open]);
-  function openMobileSearch() {
-    setOpen(false);
-    // Release the menu scroll lock before the search dialog takes over.
-    window.requestAnimationFrame(() => setSearchOpen(true));
-  }
   if (!settings.isVisible) return null;
   return (
     <>
@@ -175,7 +166,7 @@ export function Navbar({ settings = DEFAULT_NAVBAR_SETTINGS, links = DEFAULT_NAV
             <button type="button" aria-label={searchOpen ? "Close website search" : "Search website"} aria-expanded={searchOpen} aria-haspopup="dialog" onClick={() => { setOpen(false); setSearchOpen((value) => !value); }} className="hidden h-10 w-10 place-items-center rounded-lg border border-brand/20 bg-white text-brand transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand xl:grid">
               <Search className="h-5 w-5" />
             </button>
-            {settings.ctaVisible && (
+            {settings.ctaVisible && !open && (
               <Magnetic strength={0.3} className="hidden xl:inline-block">
                 <a href={settings.ctaHref} target={isExternalLink(settings.ctaHref) ? "_blank" : undefined} rel={isExternalLink(settings.ctaHref) ? "noopener noreferrer" : undefined} className="group/cta relative inline-flex items-center gap-2 overflow-hidden rounded-lg bg-brand px-4 py-2.5 font-display text-[10px] font-bold uppercase tracking-widest text-white shadow-[0_12px_32px_-16px_rgba(230,0,0,0.7)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#c80000] hover:shadow-[0_18px_38px_-16px_rgba(230,0,0,0.8)] md:px-5 md:text-xs">
                   <span aria-hidden="true" className="absolute -left-10 top-0 h-full w-8 -skew-x-12 bg-white/25 transition-all duration-700 group/cta:left-[120%]" />
@@ -192,41 +183,49 @@ export function Navbar({ settings = DEFAULT_NAVBAR_SETTINGS, links = DEFAULT_NAV
       </motion.header>
       <AnimatePresence>
         {open && (
-          <motion.div ref={mobileMenuRef} id="mobile-navigation" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} data-lenis-prevent data-lenis-prevent-wheel data-lenis-prevent-touch className="fixed inset-x-0 bottom-0 top-16 z-40 overflow-x-hidden overflow-y-auto overscroll-contain bg-white/98 backdrop-blur-xl md:top-20 xl:hidden">
+          <motion.div ref={mobileMenuRef} id="mobile-navigation" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} data-lenis-prevent data-lenis-prevent-wheel data-lenis-prevent-touch className="fixed inset-x-0 bottom-0 top-16 z-[90] overflow-x-hidden overflow-y-auto overscroll-contain bg-white md:top-20 xl:hidden">
             <div aria-hidden="true" className="pointer-events-none absolute -right-28 top-16 h-72 w-72 rounded-full bg-brand/[0.08] blur-[90px]" />
             <div aria-hidden="true" className="pointer-events-none absolute -left-28 bottom-10 h-72 w-72 rounded-full bg-brand/[0.05] blur-[100px]" />
             <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-brand to-transparent" />
-            <div className="relative mx-auto w-full max-w-lg px-5 py-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-              <button type="button" onClick={openMobileSearch} aria-haspopup="dialog" className="flex min-h-12 w-full items-center gap-3 rounded-xl border border-brand/15 bg-slate-50 px-4 py-3 text-left font-sans text-sm text-slate-500 transition-colors hover:border-brand/30 focus-visible:outline-2 focus-visible:outline-brand">
-                <Search aria-hidden="true" className="h-5 w-5 shrink-0 text-brand" />
-                <span>Search products, builds and more...</span>
-              </button>
-              <p className="mb-3 mt-6 font-sans text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">Explore GameX</p>
-              <nav aria-label="Mobile navigation" className="space-y-2">
-                {mobileLinks.map((link, index) => {
-                  const href = mobileHref(link.href);
-                  const external = isExternalLink(href);
-                  const isActive = link.label !== "Categories" && (active === link.href || `/${active}` === href);
-                  return (
-                    <motion.div key={link.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index * 0.025, 0.15), duration: 0.2 }}>
-                      <Link href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined} onClick={() => setOpen(false)} className={`flex min-h-12 w-full min-w-0 items-center justify-between gap-3 rounded-xl border px-4 py-3 font-sans text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-brand ${link.id === "mobile-builder" ? "border-brand bg-brand text-white shadow-sm" : isActive ? "border-brand/20 bg-brand/[0.06] text-brand" : "border-slate-100 bg-white text-slate-800 hover:border-brand/20 hover:bg-brand/[0.04]"}`}>
-                        <span className="flex min-w-0 items-center gap-2">
-                          {link.id === "mobile-builder" && <Zap aria-hidden="true" className="h-4 w-4 shrink-0" />}
-                          <span className="break-words">{link.label}</span>
-                        </span>
-                        <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0 opacity-60" />
-                      </Link>
-                    </motion.div>
-                  );
-                })}
-              </nav>
-              {customMobileCta && (
-                <Link href={mobileHref(settings.ctaHref)} target={isExternalLink(settings.ctaHref) ? "_blank" : undefined} rel={isExternalLink(settings.ctaHref) ? "noopener noreferrer" : undefined} onClick={() => setOpen(false)} className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 font-sans text-sm font-bold text-white hover:bg-[#c80000]">
-                  <Zap className="h-4 w-4" />{settings.ctaText}
-                </Link>
-              )}
-              <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="mt-6 text-center text-[9px] font-bold uppercase tracking-[0.3em] text-black/30">Game • Build • Dominate</motion.p>
-            </div>
+            <nav
+              aria-label="Mobile navigation"
+              className="relative mx-auto w-full max-w-lg space-y-2 px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] [@media(max-height:660px)]:space-y-1 [@media(max-height:660px)]:pt-3"
+            >
+              {mobileMenuLinks(categories).map((link, index) => {
+                const isBuilder = link.id === "mobile-builder";
+                const isCurrent = pathname === link.href;
+                const colors = isBuilder
+                  ? "border-brand bg-brand text-white shadow-sm"
+                  : isCurrent
+                    ? "border-brand/20 bg-brand/[0.06] text-brand"
+                    : "border-slate-100 bg-white text-slate-800 hover:border-brand/20 hover:bg-brand/[0.04]";
+                return (
+                  <motion.div
+                    key={link.id}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: Math.min(index * 0.025, 0.15), duration: 0.2 }}
+                  >
+                    <Link
+                      href={link.href}
+                      prefetch={false}
+                      aria-current={isCurrent ? "page" : undefined}
+                      onClick={() => {
+                        setOpen(false);
+                        if (isCurrent) menuButtonRef.current?.focus({ preventScroll: true });
+                      }}
+                      className={`flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border px-4 py-2.5 font-sans text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-brand [@media(max-height:660px)]:min-h-11 ${colors}`}
+                    >
+                      <span className="flex min-w-0 items-center gap-2">
+                        {isBuilder && <Zap aria-hidden="true" className="h-4 w-4 shrink-0" />}
+                        <span className="min-w-0 break-words">{link.label}</span>
+                      </span>
+                      <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0 opacity-60" />
+                    </Link>
+                  </motion.div>
+                );
+              })}
+            </nav>
           </motion.div>
         )}
       </AnimatePresence>

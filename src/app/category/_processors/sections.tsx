@@ -10,6 +10,7 @@ import { ScrollProgress } from "@/components/ui";
 import { getStockStatus } from "@/lib/gamex-commerce";
 import { getProductPath } from "@/lib/catalogue-paths";
 import { formatPrice } from "@/lib/price";
+import { getPublicProductCategories } from "@/lib/site-chrome";
 import { CategoryBanner } from "./ProcessorBanner";
 import { SuggestedProducts } from "./SuggestedProducts";
 import styles from "./banner.module.css";
@@ -67,7 +68,7 @@ export async function getCategorySections(category: string, count: number) {
     accessories: styles.hardwareGrid,
     "gaming-monitor": styles.hardwareGrid,
   };
-  const [[nav], links, [footer], navigation, socials, cards] = await Promise.all([
+  const [[nav], links, [footer], navigation, socials, cards, categories] = await Promise.all([
     db.select({
       brandText: navbarSettings.brandText, brandHref: navbarSettings.brandHref,
       logoImage: navbarSettings.logoImage, logoAlt: navbarSettings.logoAlt,
@@ -85,6 +86,7 @@ export async function getCategorySections(category: string, count: number) {
       .from(footerSocialLinks).where(eq(footerSocialLinks.isVisible, true))
       .orderBy(asc(footerSocialLinks.sortOrder), asc(footerSocialLinks.id)),
     suggestions(picks),
+    getPublicProductCategories(),
   ]);
 
   const content = footer ?? DEFAULT_FOOTER_CONTENT;
@@ -96,6 +98,7 @@ export async function getCategorySections(category: string, count: number) {
         {nav?.isVisible !== false && (
           <div className="h-16 md:h-20">
             <Navbar
+              categories={categories}
               settings={nav && { ...nav, brandHref: home(nav.brandHref), ctaHref: home(nav.ctaHref) }}
               links={nav || links.length ? links.map(link => ({ ...link, href: home(link.href) })) : undefined}
             />

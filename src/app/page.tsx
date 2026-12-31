@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { and, asc, eq, or } from "drizzle-orm";
 import { db } from "@/db";
+import { getPublicProductCategories } from "@/lib/site-chrome";
 import {
   catalogCategories as categoriesTable,
   contactSettings as contactSettingsTable,
@@ -146,17 +147,7 @@ export default async function HomePage() {
     .from(productsTable)
     .where(eq(productsTable.isVisible, true))
     .orderBy(asc(productsTable.sortOrder), asc(productsTable.name));
-  const databaseProductCategories = await db
-    .select({
-      id: categoriesTable.slug,
-      label: categoriesTable.name,
-    })
-    .from(categoriesTable)
-    .where(and(
-      eq(categoriesTable.isVisible, true),
-      or(eq(categoriesTable.appliesTo, "product"), eq(categoriesTable.appliesTo, "both"))
-    ))
-    .orderBy(asc(categoriesTable.sortOrder), asc(categoriesTable.id));
+  const databaseProductCategories = await getPublicProductCategories();
   const publicProductCategories = [
     { id: "all", label: "All" },
     ...databaseProductCategories,
@@ -326,7 +317,7 @@ export default async function HomePage() {
   return (
     <>
       <ScrollProgress />
-      <Navbar settings={navbarContent} links={publicNavbarLinks} />
+      <Navbar settings={navbarContent} links={publicNavbarLinks} categories={databaseProductCategories} />
       <main className="relative bg-white">
         <Hero content={heroContent} media={publicHeroMedia} />
         <Marquee />

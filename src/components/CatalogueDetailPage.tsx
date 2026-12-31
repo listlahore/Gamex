@@ -81,6 +81,7 @@ export async function CatalogueDetailPage({
       <Navbar
         settings={chrome.navbar}
         links={chrome.navLinks}
+        categories={chrome.categories}
       />
 
       <main
