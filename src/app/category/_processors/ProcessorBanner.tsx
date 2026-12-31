@@ -4,14 +4,19 @@ import { ArrowLeft, ChevronRight, House } from "lucide-react";
 import amd from "./amdCPU.webp";
 import intel from "./intelCPU.webp";
 import ddr4 from "./ddr4.webp";
+import sataHdd from "./sata-hdd.webp";
+import nvme from "./nvme.webp";
 import styles from "./banner.module.css";
 
-type BannerProps = { count: number; category: "processors" | "ram" };
+const names = { processors: "Processors", ram: "RAM", storage: "Storage" };
+type BannerProps = { count: number; category: keyof typeof names };
 
 export function CategoryBanner({ count, category }: BannerProps) {
   const isRam = category === "ram";
+  const isStorage = category === "storage";
+  const variant = isStorage ? styles.storage : isRam ? styles.ram : "";
   return (
-    <section className={isRam ? `${styles.mast} ${styles.ram}` : styles.mast} aria-labelledby="pageTitle">
+    <section className={[styles.mast, variant].filter(Boolean).join(" ")} aria-labelledby="pageTitle">
       <div aria-hidden="true" className={styles.artwork}>
         <div className={styles.slants} />
         <div className={styles.dots} />
@@ -48,9 +53,17 @@ export function CategoryBanner({ count, category }: BannerProps) {
           <ChevronRight aria-hidden="true" strokeWidth={1.9} />
           <Link href="/#products">Products</Link>
           <ChevronRight aria-hidden="true" strokeWidth={1.9} />
-          <span aria-current="page">{isRam ? "RAM" : "Processors"}</span>
+          <span aria-current="page">{names[category]}</span>
         </nav>
-        {isRam ? (
+        {isStorage ? (
+          <>
+            <h1 id="pageTitle">SSD and NVMe <span>Prices in Pakistan</span></h1>
+            <p>
+              Compare Gen 3 and Gen 4 NVMe SSDs
+              <span className={styles.longSummary}> by capacity and price</span>.
+            </p>
+          </>
+        ) : isRam ? (
           <>
             <h1 id="pageTitle"><span className={styles.desktopWord}>Desktop </span>RAM Prices <span>in Pakistan</span></h1>
             <p>
@@ -83,7 +96,14 @@ export function CategoryBanner({ count, category }: BannerProps) {
               : "Products"}
           </span>
         </div>
-        {isRam ? (
+        {isStorage ? (
+          <div className={styles.drives} aria-hidden="true">
+            <Image className={styles.sataHdd} alt="" src={sataHdd} unoptimized loading="eager" />
+            <div className={styles.nvme}>
+              <Image alt="" src={nvme} unoptimized loading="eager" />
+            </div>
+          </div>
+        ) : isRam ? (
           <div className={styles.modules} aria-hidden="true">
             <Image className={styles.ramBack} alt="" src={ddr4} unoptimized loading="eager" />
             <Image className={styles.ramFront} alt="" src={ddr4} unoptimized loading="eager" />

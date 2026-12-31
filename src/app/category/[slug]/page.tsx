@@ -272,7 +272,7 @@ export default async function CategoryPage({
 
   // Keep catalogue data, SEO and filters shared across all category layouts.
   let sections = null;
-  if (category.slug === "processors" || category.slug === "ram") {
+  if (category.slug === "processors" || category.slug === "ram" || category.slug === "storage") {
     const { getCategorySections } = await import("../_processors/sections");
     sections = await getCategorySections(category.slug, categoryProducts.length);
   }
@@ -358,7 +358,7 @@ export default async function CategoryPage({
         )}
 
         {categoryProducts.length > 0 ? (
-          <div className="py-6 md:py-8">
+          <div className={["py-6 md:py-8", sections?.gridClass].filter(Boolean).join(" ")}>
             <Products
               key={category.slug}
               products={publicProducts}
@@ -401,17 +401,7 @@ export default async function CategoryPage({
         {sections ? sections.suggestions : (
         <section className="mx-auto max-w-7xl px-5 pb-12 md:px-8 md:pb-16">
           <div className="rounded-2xl border border-brand/10 bg-white p-6 md:p-8">
-            {category.slug === "storage" ? (
-              <>
-                <h2 className="font-display text-xl font-extrabold text-brand-deep md:text-2xl">Which SSD fits your PC?</h2>
-                <p className="mt-4 max-w-4xl text-sm leading-7 text-slate-600 md:text-base">
-                  M.2 describes the shape of a drive. Check whether your <Link className="font-semibold text-brand underline" href="/category/motherboard">motherboard</Link> slot
-                  supports NVMe, SATA or both, and whether it has a mounting point for your drive length.
-                  For a gaming PC, add up the space used by your operating system and the games you want to keep installed.
-                  If you are comparing used SSDs, ask for a health report for the specific drive.
-                </p>
-              </>
-            ) : category.slug === "case" ? (
+            {category.slug === "case" ? (
               <>
                 <h2 className="font-display text-xl font-extrabold text-brand-deep md:text-2xl">Will your components fit?</h2>
                 <p className="mt-4 max-w-4xl text-sm leading-7 text-slate-600 md:text-base">

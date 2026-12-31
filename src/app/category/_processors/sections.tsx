@@ -40,6 +40,23 @@ const ramPicks: PickedProduct[] = [
   { slug: "frozn-a410-td", label: "CPU Cooler", title: "ID-COOLING FROZN A410 TD" },
 ];
 
+const storagePicks: PickedProduct[] = [
+  { slug: "gigabyte-b450m-ds3h", label: "Motherboard", title: "Gigabyte B450M DS3H" },
+  { slug: "ryzen-5-5600", label: "Processor", title: "AMD Ryzen 5 5600" },
+  { slug: "ddr4-16gb-3200mhz-2", label: "RAM", title: "16GB DDR4 3200MHz Desktop RAM" },
+  { slug: "geforce-rtxtm-3070-gaming-oc-8g", label: "Graphics Card", title: "Gigabyte RTX 3070 Gaming OC 8GB", zoom: 1.48 },
+  { slug: "tuf-b450m-pro-gaming", label: "Motherboard", title: "ASUS TUF B450M-PRO Gaming" },
+  { slug: "ryzen-5-3600", label: "Processor", title: "AMD Ryzen 5 3600" },
+  { slug: "frozn-a410-td", label: "CPU Cooler", title: "ID-COOLING FROZN A410 TD" },
+  { slug: "id-cooling-flow-500-air-micro-atx-pc-case", label: "PC Case", title: "ID-COOLING Flow 500 Air" },
+];
+
+const layouts = {
+  processors: { topId: "processor-top", picks: processorPicks },
+  ram: { topId: "ram-top", picks: ramPicks },
+  storage: { topId: "storage-top", picks: storagePicks },
+};
+
 async function suggestions(picks: PickedProduct[]) {
   const visible = await db.select({
     id: products.id, slug: products.slug, price: products.price,
@@ -72,8 +89,8 @@ function home(href: string) {
   return href.startsWith("#") ? "/" + href : href;
 }
 
-export async function getCategorySections(category: "processors" | "ram", count: number) {
-  const topId = category === "ram" ? "ram-top" : "processor-top";
+export async function getCategorySections(category: keyof typeof layouts, count: number) {
+  const { topId, picks } = layouts[category];
   const [[nav], links, [footer], navigation, socials, cards] = await Promise.all([
     db.select({
       brandText: navbarSettings.brandText, brandHref: navbarSettings.brandHref,
@@ -91,7 +108,7 @@ export async function getCategorySections(category: "processors" | "ram", count:
     db.select({ id: footerSocialLinks.id, platform: footerSocialLinks.platform, url: footerSocialLinks.url })
       .from(footerSocialLinks).where(eq(footerSocialLinks.isVisible, true))
       .orderBy(asc(footerSocialLinks.sortOrder), asc(footerSocialLinks.id)),
-    suggestions(category === "ram" ? ramPicks : processorPicks),
+    suggestions(picks),
   ]);
 
   const content = footer ?? DEFAULT_FOOTER_CONTENT;
@@ -110,6 +127,7 @@ export async function getCategorySections(category: "processors" | "ram", count:
         )}
       </div>
     ),
+    gridClass: category === "storage" ? styles.storageGrid : undefined,
     banner: <CategoryBanner category={category} count={count} />,
     suggestions: cards.length ? <SuggestedProducts items={cards} /> : null,
     footer: (

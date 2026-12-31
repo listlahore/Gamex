@@ -128,7 +128,7 @@
 }
 
 @media (min-width: 640px) {
-  .footer a[href="#processor-top"], .footer a[href="#ram-top"] { margin-inline-end: clamp(0px, 720px - 50vw, 80px); }
+  .footer a[href="#processor-top"], .footer a[href="#ram-top"], .footer a[href="#storage-top"] { margin-inline-end: clamp(0px, 720px - 50vw, 80px); }
 }
 
 /* RAM banner */
@@ -186,3 +186,90 @@
   .mast .ramFront {top:73%}
 }
 @media print { .mast .modules {display:none} }
+
+/* Storage hero. The foreground M.2 overlaps the SATA drives below their labels. */
+.mast.storage h1 {
+  max-width: 63%;
+  font-size: clamp(1.78rem, 2.95vw, 2.62rem);
+}
+.drives {
+  position: absolute;
+  top: 50%;
+  right: 2.8%;
+  width: min(35%, 366px);
+  aspect-ratio: 1.6;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.drives img {
+  position: absolute;
+  height: auto;
+}
+.sataHdd {
+  top: -3%;
+  right: 0;
+  width: 86%;
+  filter: drop-shadow(3px 7px 9px #0007);
+}
+.nvme {
+  position: absolute;
+  top: 76%;
+  left: 0;
+  width: 65%;
+  aspect-ratio: 4;
+  transform: translateY(-50%) rotate(-8deg);
+  filter: drop-shadow(1px 2px 0 #37292a) drop-shadow(2px 7px 7px #000a);
+}
+.nvme img {
+  width: 100%;
+  top: -28.4%;
+  left: 0;
+  clip-path: polygon(1.6% 19%,5% 18%,93.9% 18%,94.5% 21.2%,98.5% 21.2%,98.5% 62.7%,95.2% 62.7%,94.6% 63.3%,94.5% 65%,94.9% 66.2%,98.5% 66.5%,98.5% 76.6%,94.5% 76.6%,94% 79.3%,5% 79.3%,1.6% 78.6%,1.6% 56.4%,2.9% 55.9%,3.5% 54.4%,4% 52.6%,4.5% 50.3%,4.9% 47.4%,4.7% 44.5%,4.1% 41.7%,3.1% 39.5%,1.6% 38.8%);
+}
+@media (max-width: 1140px) {
+  .drives { right: .8%; width: 36%; }
+}
+@media (min-width: 640px) and (max-width: 1010px) {
+  .drives { right: -.5%; width: 35%; }
+  .mast.storage h1 { font-size: 3.05vw; }
+  .mast.storage .heroInner > p { text-wrap: balance; }
+}
+@media (max-width: 639px) {
+  .mast.storage h1 { max-width: 60%; font-size: clamp(1rem, 5.4vw, 2rem); }
+  .drives { width: 41%; top: 38%; right: -1.7%; }
+  .sataHdd { width: 96%; top: -6%; }
+  .nvme { width: 82%; top: 90%; }
+}
+@media (max-width: 485px) {
+  .drives { top: 40%; right: -2%; }
+  .mast.storage .heroInner > p { max-width: 57%; }
+}
+@media print {
+  .drives { display: none; }
+}
+
+/* Keep the three drives on a single row when the cards have room. */
+@media(min-width:800px){
+  .storageGrid :global(.auto-rows-fr){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* Only frame the current three photos. Replacement photos keep their full image. */
+.storageGrid :global(.auto-rows-fr) img[src*="/lk9yhxucafsco5fgwbwx.png"] {
+  position: relative; top: 4%; mix-blend-mode: multiply;
+}
+.storageGrid :global(.auto-rows-fr) img[src*="/sw7tloka1aer2we6setp.png"] {
+  position: relative; top: 4%; clip-path: inset(0 1%);
+}
+.storageGrid :global(.auto-rows-fr) img[src*="/oiimrilhwkkxwcdkg26y.png"] {
+  position:absolute;
+  top:54%;
+  left:50%;
+  max-width:none;
+  width:calc(107.65% - 17.2px);
+  height:auto;
+  transform-origin:50% 40.8%;
+  transform:translate(-50%,-40.8%) rotate(-2deg);
+  clip-path:polygon(5% 20%, 7.5% 19.75%, 28% 21.35%, 53% 23.9%, 76% 26.8%, 90.9% 28.6%,91.75% 29.1%,92.05% 30.15%,94.85% 30.25%,94.85% 50.85%,92.4% 50.85%,91.7% 51.2%,91.5% 52%,91.6% 52.75%,92.2% 53.45%,94.85% 53.7%,94.85% 58.1%,92% 58.1%,91.45% 59.3%,4.85% 57.15%,4.95% 43.65%,6.5% 42.95%,7.45% 42.1%,8.1% 40.6%,8.4% 39%,8.4% 37.4%,7.93% 35.65%,7% 34.1%,6.1% 33.1%,4.95% 32.45%);
+}
+.storageGrid :global(.auto-rows-fr) :global(.group):hover img[src*="/oiimrilhwkkxwcdkg26y.png"] {
+  transform:translate(-50%,-40.8%) rotate(-2deg) scale(1.03)
+}
