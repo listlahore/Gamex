@@ -6,11 +6,19 @@ import intel from "./intelCPU.webp";
 import ddr4 from "./ddr4.webp";
 import sataHdd from "./sata-hdd.webp";
 import nvme from "./nvme.webp";
+import ventus from "./msi-ventus.webp";
+import radeon from "./radeon-9070-xt.webp";
 import gpu from "./graphics-card.webp";
 import strix from "./strix.webp";
 import tuf from "./tuf.webp";
+import sonicC19 from "./sonic-c19.webp";
+import sonicBlack from "./sonic-c05-black.webp";
+import sonicWhite from "./sonic-c05-white.webp";
 import flow from "./flow.webp";
 import powerSupply from "./power-supply.webp";
+import infinityFan from "./gamex-infinity.webp";
+import ramCover from "./gamex-ram-cover.webp";
+import rowFan from "./gamex-row-fan.webp";
 import gamexCooler from "./gamex-cooler.webp";
 import monitor from "./monitor.webp";
 import monitorBack from "./monitor-back.webp";
@@ -20,7 +28,7 @@ const hardware = {
   "graphics-cards": {
     label: "Graphics Cards", title: "Graphics Card", suffix: "Prices in Pakistan",
     lead: "Compare NVIDIA GeForce and AMD Radeon GPUs", detail: " by price and video memory",
-    art: styles.gpus, photos: [gpu],
+    art: styles.gpus, photos: [ventus, radeon, gpu],
   },
   motherboard: {
     label: "Motherboards", title: "Motherboard", suffix: "Prices in Pakistan",
@@ -30,7 +38,7 @@ const hardware = {
   case: {
     label: "PC Cases", title: "Gaming PC Case", suffix: "Prices in Pakistan",
     lead: "Compare gaming PC cases by size", detail: ", airflow and motherboard support",
-    art: styles.cases, photos: [flow],
+    art: styles.cases, photos: [flow, sonicC19, sonicBlack, sonicWhite],
   },
   "power-supply": {
     label: "Power Supplies", title: "PC Power Supply", suffix: "Prices in Pakistan",
@@ -40,7 +48,7 @@ const hardware = {
   accessories: {
     label: "Accessories", title: "Gaming PC Accessories", suffix: "in Pakistan",
     lead: "Browse CPU coolers and ARGB fans", detail: ", plus fan controllers and RAM covers",
-    art: styles.coolers, photos: [gamexCooler],
+    art: styles.accessories, photos: [infinityFan, gamexCooler, ramCover, rowFan],
   },
   "gaming-monitor": {
     label: "Gaming Monitors", title: "Gaming Monitor", suffix: "Prices in Pakistan",
@@ -147,7 +155,10 @@ export function CategoryBanner({ count, category }: BannerProps) {
           </span>
         </div>
         {item ? (
-          <div className={`${styles.hardwareArt} ${item.art}`} aria-hidden="true">
+          <div
+            className={[styles.hardwareArt, item.art, item.photos.length > 2 && styles.lineup].filter(Boolean).join(" ")}
+            aria-hidden="true"
+          >
             {item.photos.map(photo => (
               <Image key={photo.src} alt="" src={photo} unoptimized loading="eager" />
             ))}
