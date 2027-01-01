@@ -1,6 +1,6 @@
-
 import Link from "next/link";
 import {
+  House,
   ArrowLeft,
   ArrowUpRight,
   Check,
@@ -12,6 +12,8 @@ import {
   FileText,
 } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
+import { ProductDetails } from "./product/ProductDetails";
+import styles from "./product/Product.module.css";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { PhotoGallery } from "@/components/PhotoGallery";
@@ -58,6 +60,7 @@ export async function CatalogueDetailPage({
   related: RelatedCatalogueItem[];
 }) {
   const chrome = await getSiteChrome();
+  const product = item.kind === "product";
 
   const href = item.canonicalPath;
   const stock = getStockStatus(item.specs);
@@ -86,14 +89,15 @@ export async function CatalogueDetailPage({
 
       <main
         id="page-top"
-        className="min-h-screen bg-white pt-16 md:pt-20"
+        className={`min-h-screen bg-white pt-16 md:pt-20${product ? " " + styles.productMain : ""}`}
       >
-        <div className="border-b border-brand/10 bg-white">
+        <div className={product ? styles.trail : "border-b border-brand/10 bg-white"}>
           <nav
             aria-label="Breadcrumb"
             className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-5 py-4 font-sans text-xs text-slate-500 md:px-8"
           >
             <Link href="/" className="hover:text-brand">
+              {product && <House size={14} aria-hidden="true" />}
               Home
             </Link>
 
@@ -123,6 +127,18 @@ export async function CatalogueDetailPage({
           </nav>
         </div>
 
+        {product ? (
+          <ProductDetails
+            key={item.id}
+            item={item}
+            related={related}
+            stock={stock}
+            warranty={warranty?.label}
+            deliveryFee={deliveryFee}
+            specs={visibleSpecs}
+            whatsapp={whatsapp}
+          />
+        ) : (
         <div className="mx-auto max-w-7xl px-5 py-6 md:px-8 md:py-10">
           <div className="grid items-stretch gap-6 lg:grid-cols-2 lg:gap-10">
             <section
@@ -186,7 +202,7 @@ export async function CatalogueDetailPage({
               </p>
 
               <p className="mt-2 font-sans text-xs leading-5 text-slate-500">
-                {item.kind === "build" && item.price !== null ? "Starting price. " : ""}
+                {item.price !== null ? "Starting price. " : ""}
                 {stock ?? "Contact GameX to confirm current availability."}
               </p>
 
@@ -206,12 +222,6 @@ export async function CatalogueDetailPage({
                 )}
               </p>
 
-              {item.mixedBrands && (
-                <p className="mt-2 text-sm leading-5 text-slate-700">
-                  <strong>Mixed brands.</strong> The brand and model depend on current stock. Please confirm both before ordering.
-                </p>
-              )}
-
               <p className="mt-3 text-sm font-semibold leading-5 text-slate-800">
                 Delivery across Pakistan · {deliveryFee}
               </p>
@@ -229,9 +239,7 @@ export async function CatalogueDetailPage({
                     className="h-4 w-4 text-brand"
                   />
 
-                  {item.kind === "build"
-                    ? "About this rig"
-                    : "Product description"}
+                  About this rig
                 </h2>
 
                 <p className="mt-2 whitespace-pre-line break-words font-sans text-sm leading-7 text-slate-600">
@@ -256,9 +264,7 @@ export async function CatalogueDetailPage({
                 >
                   <ArrowLeft className="h-4 w-4" />
 
-                  {item.kind === "build"
-                    ? "More rigs"
-                    : "Browse category"}
+                  More rigs
                 </Link>
               </div>
             </section>
@@ -266,9 +272,7 @@ export async function CatalogueDetailPage({
 
           <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
             <p className="font-sans text-[10px] font-bold uppercase tracking-widest text-brand">
-              {item.kind === "build"
-                ? "Configuration"
-                : "Technical details"}
+              Configuration
             </p>
 
             <h2 className="mt-1 flex items-center gap-2 font-sans text-lg font-bold text-slate-900">
@@ -316,18 +320,12 @@ export async function CatalogueDetailPage({
                     id="related-items-title"
                     className="mt-1 border-l-4 border-brand pl-3 font-sans text-xl font-bold text-slate-900"
                   >
-                    {item.kind === "build"
-                      ? "Similar rigs"
-                      : "Similar products & more"}
+                    Similar rigs
                   </h2>
                 </div>
 
                 <Link
-                  href={
-                    item.kind === "build"
-                      ? "/#builds"
-                      : "/#products"
-                  }
+                  href="/#builds"
                   className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-sans text-xs font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
                 >
                   View catalogue
@@ -403,22 +401,15 @@ export async function CatalogueDetailPage({
 
           <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
             <h2 className="font-sans text-lg font-bold text-slate-900">
-              {item.kind === "build"
-                ? `${item.name} in Pakistan`
-                : `Buy ${item.name} in Pakistan`}
+              {`${item.name} in Pakistan`}
             </h2>
 
             <p className="mt-3 font-sans text-sm leading-7 text-slate-600">
               Review the full specifications and{" "}
-              {item.kind === "build"
-                ? "starting price"
-                : "price"}{" "}
+              starting price{" "}
               of {item.name}, then contact GameX for{" "}
               {!stock && "current availability and "}
-              {item.kind === "build"
-                ? "component options and customization"
-                : "purchase information"}
-              . Browse more{" "}
+              component options and customization. Browse more{" "}
               <Link
                 href={item.categoryHref}
                 className="font-semibold text-brand hover:underline"
@@ -429,6 +420,7 @@ export async function CatalogueDetailPage({
             </p>
           </section>
         </div>
+        )}
       </main>
 
       <Footer

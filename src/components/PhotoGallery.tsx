@@ -1,5 +1,8 @@
 "use client";
 
+import { ProductImage } from "./product/ProductImage";
+import stage from "./product/Gallery.module.css";
+
 
 
 import type { PointerEvent as ReactPointerEvent } from "react";
@@ -70,6 +73,7 @@ export function PhotoGallery({
 
   title,
   altTexts,
+  product,
 
 }: {
 
@@ -77,6 +81,7 @@ export function PhotoGallery({
 
   title: string;
   altTexts?: Record<string, string>;
+  product?: { badge: string };
 
 }) {
 
@@ -191,6 +196,10 @@ export function PhotoGallery({
   const activeIndex = Math.min(selected, Math.max(0, count - 1));
 
 
+
+  // If all photos disappear, close immediately rather than leaving a modal
+  // focus trap or restoring it when another image is uploaded.
+  if (!count && lightbox) setLightbox(false);
 
   const clampPan = useCallback((x: number, y: number, scale: number) => {
 
@@ -466,13 +475,7 @@ export function PhotoGallery({
 
 
 
-    if (!count) {
-
-      setLightbox(false);
-
-      return;
-
-    }
+    if (!count) return;
 
 
 
@@ -782,12 +785,7 @@ export function PhotoGallery({
 
 
 
-  if (
-
-    !count
-
-  ) {
-
+  if (!count) {
     return null;
 
   }
@@ -941,7 +939,6 @@ export function PhotoGallery({
               >
 
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-
                 <img
 
                   src={
@@ -982,34 +979,66 @@ export function PhotoGallery({
 
       ref={galleryRef}
 
-      className="
-
-        relative
-
-        flex
-
-        h-auto
-
-        lg:h-full
-
-        min-w-0
-
-        min-h-0
-
-        w-full
-
-        flex-col
-
-        overflow-hidden
-
-        rounded-xl
-
-        bg-white
-
-      "
-
+      className={product ? stage.gallery : "relative flex h-auto lg:h-full min-w-0 min-h-0 w-full flex-col overflow-hidden rounded-xl bg-white"}
     >
-
+      {product ? (
+        <>
+          <div className={stage.canvas}>
+            <button
+              type="button"
+              className={stage.mainPhoto}
+              aria-label={`Enlarge ${title} photo ${activeIndex + 1}`}
+              onClick={openViewer}
+              onPointerDown={startGesture}
+              onPointerMove={moveGesture}
+              onPointerUp={endGesture}
+              onPointerCancel={cancelGesture}
+              onLostPointerCapture={() => { gesture.current = null; }}
+            >
+              <ProductImage size="main" src={photos[activeIndex]}
+                alt={altTexts?.[photos[activeIndex]] || `${title} - photo ${activeIndex + 1}`} />
+            </button>
+            {product.badge && <span className={stage.condition}>{product.badge}</span>}
+            <button type="button" aria-label="Zoom photo" className={stage.zoomOpen}
+              onClick={() => { suppressClick.current = false; openViewer(); }}>
+              <Maximize2 aria-hidden="true" />
+            </button>
+            {count > 1 && (
+              <div className={stage.viewno} aria-live="polite">
+                <strong>{String(activeIndex + 1).padStart(2, "0")}</strong>
+                <i aria-hidden="true" /><span className="sr-only">of </span>{String(count).padStart(2, "0")}
+              </div>
+            )}
+          </div>
+          {count > 1 && (
+            <div className={stage.film}
+              onKeyDown={event => {
+                if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+                  event.preventDefault();
+                  select(activeIndex + (event.key === "ArrowRight" ? 1 : -1));
+                }
+              }}>
+              <button type="button" className={stage.arrow} aria-label="Previous photo" onClick={() => select(activeIndex - 1)}>
+                <ChevronLeft aria-hidden="true" />
+              </button>
+              <div className={stage.minis} data-gallery-thumbnails="" data-lenis-prevent-touch="">
+                {photos.map((src, index) => (
+                  <button type="button" className={stage.mini} key={src}
+                    aria-label={`View photo ${index + 1} of ${count}`}
+                    aria-current={activeIndex === index ? "true" : undefined}
+                    onClick={() => select(index)}>
+                    <ProductImage src={src} alt="" size="thumb" />
+                  </button>
+                ))}
+              </div>
+              <button type="button" className={stage.arrow} aria-label="Next photo" onClick={() => select(activeIndex + 1)}>
+                <ChevronRight aria-hidden="true" />
+              </button>
+            </div>
+          )}
+        </>
+      ) : (
+        <>
       <div
 
         className="
@@ -1075,7 +1104,6 @@ export function PhotoGallery({
         >
 
           {/* eslint-disable-next-line @next/next/no-img-element */}
-
           <img
 
             src={
@@ -1332,17 +1360,12 @@ export function PhotoGallery({
 
 
 
-      {
-
-        thumbnails(
-
-          false
-
-        )
-
-      }
+      {thumbnails(false)}
 
 
+
+        </>
+      )}
 
       {lightbox &&
 
@@ -1355,6 +1378,8 @@ export function PhotoGallery({
             <div
 
               ref={dialogRef}
+              data-lenis-prevent=""
+              data-product-viewer={product ? "" : undefined}
 
               onClick={(event) => event.stopPropagation()}
 
@@ -1364,28 +1389,7 @@ export function PhotoGallery({
 
               aria-label={`${title} photo viewer`}
 
-              className="
-
-                fixed
-
-                inset-0
-
-                h-dvh
-
-                overflow-hidden
-
-                z-[400]
-
-                flex
-
-                flex-col
-
-                bg-black/95
-
-                text-white
-
-              "
-
+              className={`fixed inset-0 h-dvh overflow-hidden z-[400] flex flex-col bg-black/95 text-white ${product ? stage.viewer : ""}`}
             >
 
               <div
@@ -1697,7 +1701,6 @@ export function PhotoGallery({
               >
 
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-
                 <img
 
                   src={

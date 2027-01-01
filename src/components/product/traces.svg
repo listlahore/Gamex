@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 600 48" width="600" height="48" fill="none">
+<defs>
+ <pattern width="6" height="6" patternUnits="userSpaceOnUse" id="p"><circle cx="2" cy="2" r=".65" fill="#ffacb2" opacity=".38"/></pattern>
+ <linearGradient id="r"><stop offset="0" stop-color="#bd000d"/><stop offset="1" stop-color="#ff1e29"/></linearGradient>
+</defs>
+<path fill="url(#p)" d="M78 0H189L157 48H46ZM400 48L432 0H580L548 48Z"/>
+<path d="M0 13H110l21 21h108l29-29h65M38 38h92l11 10h63M208 36h50l23-23h77l14 14h109M169 2h69l15 15M266 39l15-15h52l15 15h111M207 12h-50l-13 13H50" stroke="#ff636c" stroke-opacity=".45" stroke-width=".8"/>
+<g fill="#ff6f76" opacity=".68"><circle cx="333" cy="5" r="2"/><circle cx="207" cy="12" r="2"/><circle cx="208" cy="36" r="2"/><circle cx="266" cy="39" r="2"/><circle cx="38" cy="38" r="2"/></g>
+<path fill="#de0011" opacity=".28" d="M387 48 419 0H460L428 48ZM523 48 555 0H560L528 48Z"/>
+<path fill="#9e0413" d="M440 48 472 0H479L447 48ZM490 48 522 0H542L510 48ZM577 48 609 0V48Z"/>
+<path fill="url(#r)" d="M452 48 484 0H517L485 48ZM515 48 547 0H551L519 48ZM582 48 614 0V48Z"/>
+</svg>
