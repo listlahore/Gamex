@@ -127,10 +127,6 @@
  .navbar header a[href="/build-your-rig"]{padding-inline:10px}
 }
 
-@media (min-width: 640px) {
-  .footer a[href^="#"][href$="-top"] { margin-inline-end: clamp(0px, 720px - 50vw, 80px); }
-}
-
 /* RAM banner */
 .mast .modules {
   position: absolute;

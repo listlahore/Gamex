@@ -329,7 +329,12 @@ export default async function HomePage() {
         <Blog content={blogContent} posts={blogPosts} />
         <Contact content={contactContent} socialLinks={databaseContactSocialLinks} />
       </main>
-      <Footer content={footerContent} links={publicFooterLinks} socialLinks={publicFooterSocialLinks} />
+      <Footer
+        categories={databaseProductCategories}
+        content={footerContent}
+        links={publicFooterLinks}
+        socialLinks={publicFooterSocialLinks}
+      />
     </>
   );
 }

@@ -110,14 +110,17 @@ export async function getCategorySections(category: string, count: number) {
     banner: <CategoryBanner category={category} count={count} />,
     suggestions: cards.length ? <SuggestedProducts items={cards} /> : null,
     footer: (
-      <div className={styles.footer}>
-        <Footer
-          content={{ ...content, brandHref: home(content.brandHref), ctaHref: home(content.ctaHref),
-            backToTopHref: content.backToTopHref === "#home" ? `#${topId}` : content.backToTopHref }}
-          links={footerNav.map(link => ({ ...link, href: home(link.href) }))}
-          socialLinks={footer || socials.length ? socials : undefined}
-        />
-      </div>
+      <Footer
+        categories={categories}
+        content={{
+          ...content,
+          brandHref: home(content.brandHref),
+          ctaHref: home(content.ctaHref),
+          backToTopHref: content.backToTopHref === "#home" ? `#${topId}` : content.backToTopHref,
+        }}
+        links={footerNav.map(link => ({ ...link, href: home(link.href) }))}
+        socialLinks={footer || socials.length ? socials : undefined}
+      />
     ),
   };
 }

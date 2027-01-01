@@ -3,7 +3,12 @@ import type {
 } from "react";
 
 import {
-  ArrowUp,
+  ChevronsUp,
+  Cpu,
+  Gpu,
+  Headphones,
+  Link as LinkIcon,
+  Truck,
   Mail,
   MapPin,
   Phone,
@@ -22,8 +27,10 @@ import {
   FaYoutube,
 } from "react-icons/fa6";
 
+import type { PublicCategory } from "@/components/Products";
+import styles from "./Footer.module.css";
 import gamexLogo from "@/app/logo.png";
-import { POLICY_PATH, POLICY_URL } from "@/lib/gamex-commerce";
+import { POLICY_PATH } from "@/lib/gamex-commerce";
 
 /* =========================================================
    TYPES
@@ -340,1243 +347,163 @@ const SOCIAL_LABELS:
       "LinkedIn",
   };
 
-/* =========================================================
-   EXTERNAL LINK CHECK
-   ========================================================= */
+const shortcuts = [
+  { slug: "graphics-cards", label: "Graphics Cards", Icon: Gpu },
+  { slug: "processors", label: "CPU", Icon: Cpu },
+  { slug: "accessories", label: "Accessories", Icon: Headphones },
+];
 
-function isExternalLink(
-  href: string
-) {
+function externalProps(href: string) {
+  return /^https?:\/\//i.test(href)
+    ? { target: "_blank", rel: "noopener noreferrer" }
+    : {};
+}
+
+// Match the site's absolute and relative URLs without duplicating an admin link.
+function localPath(href: string) {
+  return href.trim().replace(/^https?:\/\/(?:www\.)?gamex\.pk\//i, "/")
+    .split(/[?#]/)[0].replace(/\/+$/, "");
+}
+
+function footerNavigation(categories: readonly PublicCategory[], links: PublicFooterLink[]) {
+  const visible = new Set(categories.map(category => category.id));
+  const ownedPaths = new Set(shortcuts.map(({ slug }) => `/category/${slug}`));
+  const policy = links.find(link => localPath(link.href) === POLICY_PATH);
+  const extra = links.filter(({ href }) => {
+    const path = localPath(href);
+    return path !== POLICY_PATH && !ownedPaths.has(path);
+  });
+
+  return [
+    ...shortcuts.filter(({ slug }) => visible.has(slug))
+      .map(({ slug, label, Icon }) => ({ href: `/category/${slug}`, label, Icon })),
+    ...extra.map(link => ({ ...link, Icon: LinkIcon })),
+    { href: POLICY_PATH, label: policy?.label || "Delivery & Returns", Icon: Truck },
+  ];
+}
+
+function CircuitPattern() {
   return (
-    href.startsWith(
-      "https://"
-    ) ||
-    href.startsWith(
-      "http://"
-    )
+    <div className={styles.pattern} aria-hidden="true">
+      <svg fill="none" viewBox="0 0 324 244" preserveAspectRatio="xMaxYMid slice">
+       <defs>
+        <pattern width="8" height="8" id="gx-footer-pins" patternUnits="userSpaceOnUse"><circle cx="1.75" cy="1.75" r=".72" fill="#faaeae" opacity=".48"/></pattern>
+        <linearGradient id="gx-footer-trace" x1="0" x2="1" y1=".5" y2=".5"><stop stopColor="#fb8c8c" stopOpacity=".15"/><stop offset="1" stopColor="#ee6666" stopOpacity=".63"/></linearGradient>
+       </defs>
+       <path d="M247 0h77v244H50z" fill="url(#gx-footer-pins)" opacity=".68"/>
+       <g stroke="url(#gx-footer-trace)" strokeWidth=".9">
+         <path d="M317 -14l-93 93h-53l-46 46H44M302 -12l-83 83h-52l-46 46H78M282 -9l-72 72h-47l-46 46H93"/>
+         <path d="M332 26l-67 67h-37l-72 72H79L0 244M336 31l-70 70h-34l-72 72h-42L39 252M337 38l-71 71h-30l-72 72h-42L57 246"/>
+         <path d="M337 71l-106 106h-29l-80 80M331 94l-91 91h-34l-65 65M337 104l-89 89h-38l-63 63M336 153l-61 61h-51l-34 34M340 157l-65 65h-46l-29 29"/>
+       </g>
+       <g fill="#ff5757"><circle cx="93" cy="109" r="2.4"/><circle cx="78" cy="117" r="2.4"/><circle cx="44" cy="125" r="2.4"/><circle cx="266" cy="101" r="2.3"/><circle cx="240" cy="185" r="2.4"/><circle cx="164" cy="181" r="2.4"/><circle cx="275" cy="222" r="2.3"/></g>
+      </svg>
+    </div>
   );
 }
 
-/* =========================================================
-   FOOTER
-   ========================================================= */
+function SocialLink({ social }: { social: PublicFooterSocialLink }) {
+  const platform = social.platform.trim().toLowerCase();
+  if (!Object.hasOwn(SOCIAL_ICONS, platform)) return null;
 
-export function Footer({
-  content =
-    DEFAULT_FOOTER_CONTENT,
-
-  links,
-
-  socialLinks,
-}: {
-  content?: FooterContent;
-
-  links?: PublicFooterLink[];
-
-  socialLinks?: PublicFooterSocialLink[];
-}) {
-  /* =======================================================
-     VISIBILITY
-     ======================================================= */
-
-  if (
-    !content.isVisible
-  ) {
-    return null;
-  }
-
-  /* =======================================================
-     LINK SOURCES
-     ======================================================= */
-
-  const configuredLinks = links ?? DEFAULT_FOOTER_LINKS;
-  const visibleLinks = configuredLinks.some((link) => link.href === POLICY_PATH || link.href === POLICY_URL)
-    ? configuredLinks
-    : [...configuredLinks, { id: "gamex-delivery-returns", label: "Delivery & Returns", href: POLICY_PATH }];
-
-  const visibleSocialLinks =
-    socialLinks === undefined
-      ? DEFAULT_FOOTER_SOCIAL_LINKS
-      : socialLinks;
-
-  /* =======================================================
-     LOGO
-
-     Admin logo has priority.
-
-     If Admin logo is empty:
-     use src/app/logo.png
-     ======================================================= */
-
-  const logoSrc =
-    content.logoImage?.trim()
-      ? content.logoImage
-      : gamexLogo.src;
-
-  /* =======================================================
-     COPYRIGHT YEAR
-     ======================================================= */
-
-  const currentYear =
-    new Date().getFullYear();
-
-  const copyright =
-    content.copyrightText.replaceAll(
-      "{year}",
-      String(
-        currentYear
-      )
-    );
-
-  /* =======================================================
-     RENDER
-     ======================================================= */
+  const Icon = SOCIAL_ICONS[platform];
+  const label = SOCIAL_LABELS[platform] ?? social.platform;
+  const handle = platform === "tiktok"
+    ? social.url.match(/^https?:\/\/(?:www\.)?tiktok\.com\/(@[\w.]+)/i)?.[1]
+    : undefined;
 
   return (
-    <footer
-      className="
-        relative
+    <a href={social.url} className={styles.social} {...externalProps(social.url)}>
+      <Icon aria-hidden="true" />
+      <span>{label}{handle && <span className={styles.handle}> {handle}</span>}</span>
+    </a>
+  );
+}
 
-        overflow-hidden
+export function Footer({
+  categories,
+  content = DEFAULT_FOOTER_CONTENT,
+  links = DEFAULT_FOOTER_LINKS,
+  socialLinks = DEFAULT_FOOTER_SOCIAL_LINKS,
+}: {
+  categories: readonly PublicCategory[];
+  content?: FooterContent;
+  links?: PublicFooterLink[];
+  socialLinks?: PublicFooterSocialLink[];
+}) {
+  if (!content.isVisible) return null;
+  const navigation = footerNavigation(categories, links);
+  const logo = content.logoImage?.trim() || gamexLogo.src;
+  const copyright = content.copyrightText.replaceAll("{year}", String(new Date().getFullYear()));
 
-        border-t
-        border-brand/15
-
-        bg-[#fff8f8]
-      "
-    >
-      {/* ===================================================
-          RED TOP LINE
-          =================================================== */}
-
-      <div
-        aria-hidden="true"
-        className="
-          absolute
-
-          left-1/2
-          top-0
-
-          h-[2px]
-          w-[80%]
-
-          -translate-x-1/2
-
-          bg-gradient-to-r
-
-          from-transparent
-          via-brand
-          to-transparent
-        "
-      />
-
-      {/* ===================================================
-          BACKGROUND GRID
-          =================================================== */}
-
-      <div
-        aria-hidden="true"
-        className="
-          bg-grid
-
-          pointer-events-none
-
-          absolute
-          inset-0
-
-          opacity-20
-
-          [mask-image:radial-gradient(ellipse_75%_80%_at_50%_45%,black,transparent)]
-        "
-      />
-
-      {/* ===================================================
-          LEFT RED GLOW
-          =================================================== */}
-
-      <div
-        aria-hidden="true"
-        className="
-          pointer-events-none
-
-          absolute
-
-          -left-40
-          bottom-0
-
-          h-[28rem]
-          w-[28rem]
-
-          rounded-full
-
-          bg-brand/[0.055]
-
-          blur-[140px]
-        "
-      />
-
-      {/* ===================================================
-          RIGHT RED GLOW
-          =================================================== */}
-
-      <div
-        aria-hidden="true"
-        className="
-          pointer-events-none
-
-          absolute
-
-          -right-40
-          top-10
-
-          h-[26rem]
-          w-[26rem]
-
-          rounded-full
-
-          bg-brand-soft/[0.045]
-
-          blur-[140px]
-        "
-      />
-
-      {/* ===================================================
-          MAIN FOOTER
-          =================================================== */}
-
-      <div
-        className="
-          relative
-
-          mx-auto
-
-          max-w-7xl
-
-          px-5
-          py-12
-
-          md:px-8
-          md:py-14
-        "
-      >
-        <div
-          className="
-            grid
-
-            gap-10
-
-            lg:grid-cols-[1.3fr_0.8fr_1fr]
-            lg:gap-14
-          "
-        >
-          {/* =================================================
-              BRAND COLUMN
-              ================================================= */}
-
-          <div>
-            {/* ===============================================
-                LOGO
-                =============================================== */}
-
-            <a
-              href={
-                content.brandHref
-              }
-              target={
-                isExternalLink(
-                  content.brandHref
-                )
-                  ? "_blank"
-                  : undefined
-              }
-              rel={
-                isExternalLink(
-                  content.brandHref
-                )
-                  ? "noopener noreferrer"
-                  : undefined
-              }
-              aria-label={
-                content.logoAlt ||
-                content.brandText ||
-                "Gamex"
-              }
-              className="
-                group
-
-                relative
-
-                inline-flex
-
-                items-center
-              "
-            >
+  return (
+    <footer className={styles.footer} aria-label={content.brandText}>
+      <div className={styles.main}>
+        <CircuitPattern />
+        <div className={`${styles.shell} ${styles.grid}`}>
+          <div className={styles.brand}>
+            <a href={content.brandHref} className={styles.logo} {...externalProps(content.brandHref)}>
+              {/* The admin can supply an external logo URL. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-
-              <img
-                src={
-                  logoSrc
-                }
-                alt={
-                  content.logoAlt ||
-                  "Gamex"
-                }
-                className="
-                  h-auto
-
-                  w-[170px]
-
-                  object-contain
-                  object-left
-
-                  transition-all
-                  duration-300
-
-                  group-hover:scale-[1.035]
-
-                  sm:w-[190px]
-
-                  lg:w-[210px]
-                "
-              />
-
-              {/* =============================================
-                  LOGO RED GLOW
-                  ============================================= */}
-
-              <span
-                aria-hidden="true"
-                className="
-                  pointer-events-none
-
-                  absolute
-
-                  inset-x-[12%]
-                  -bottom-3
-
-                  h-4
-
-                  rounded-full
-
-                  bg-brand/15
-
-                  opacity-0
-
-                  blur-xl
-
-                  transition-opacity
-                  duration-300
-
-                  group-hover:opacity-100
-                "
-              />
+              <img src={logo} alt={content.logoAlt || content.brandText} width={1787} height={880} />
             </a>
-
-            {/* ===============================================
-                DESCRIPTION
-                =============================================== */}
-
-            <p
-              className="
-                mt-6
-
-                max-w-sm
-
-                text-sm
-
-                font-medium
-
-                leading-7
-
-                text-slate-600
-              "
-            >
-              {
-                content.description
-              }
-            </p>
-
-            {/* ===============================================
-                BRAND STRIPE
-                =============================================== */}
-
-            <div
-              aria-hidden="true"
-              className="
-                mt-6
-
-                flex
-
-                items-center
-
-                gap-2
-              "
-            >
-              <span
-                className="
-                  h-[3px]
-                  w-12
-
-                  rounded-full
-
-                  bg-brand
-                "
-              />
-
-              <span
-                className="
-                  h-[3px]
-                  w-5
-
-                  rounded-full
-
-                  bg-black/70
-                "
-              />
-
-              <span
-                className="
-                  h-[3px]
-                  w-2
-
-                  rounded-full
-
-                  bg-brand/35
-                "
-              />
-            </div>
-
-            {/* ===============================================
-                SOCIAL LINKS
-                =============================================== */}
-
-            {visibleSocialLinks.length >
-            0 ? (
-              <div
-                className="
-                  mt-6
-
-                  flex
-
-                  flex-wrap
-
-                  gap-3
-                "
-              >
-                {visibleSocialLinks.map(
-                  (
-                    social
-                  ) => {
-                    const platform =
-                      social.platform
-                        .trim()
-                        .toLowerCase();
-
-                    const Icon =
-                      SOCIAL_ICONS[
-                        platform
-                      ];
-
-                    if (
-                      !Icon
-                    ) {
-                      return null;
-                    }
-
-                    const external =
-                      isExternalLink(
-                        social.url
-                      );
-
-                    const label =
-                      SOCIAL_LABELS[
-                        platform
-                      ] ??
-                      social.platform;
-
-                    return (
-                      <a
-                        key={
-                          social.id
-                        }
-                        href={
-                          social.url
-                        }
-                        target={
-                          external
-                            ? "_blank"
-                            : undefined
-                        }
-                        rel={
-                          external
-                            ? "noopener noreferrer"
-                            : undefined
-                        }
-                        aria-label={
-                          label
-                        }
-                        title={
-                          label
-                        }
-                        className="
-                          group/social
-
-                          grid
-
-                          h-10
-                          w-10
-
-                          place-items-center
-
-                          rounded-xl
-
-                          border
-                          border-black/[0.08]
-
-                          bg-white
-
-                          text-brand
-
-                          shadow-[0_8px_24px_-18px_rgba(0,0,0,0.3)]
-
-                          transition-all
-
-                          duration-300
-
-                          hover:-translate-y-1
-
-                          hover:border-brand
-
-                          hover:bg-brand
-
-                          hover:text-white
-
-                          hover:shadow-[0_12px_30px_-16px_rgba(230,0,0,0.6)]
-                        "
-                      >
-                        <Icon
-                          className="
-                            h-4
-                            w-4
-
-                            transition-transform
-
-                            duration-300
-
-                            group-hover/social:scale-110
-                          "
-                        />
-                      </a>
-                    );
-                  }
-                )}
-              </div>
-            ) : null}
-          </div>
-
-          {/* =================================================
-              NAVIGATION COLUMN
-              ================================================= */}
-
-          <div>
-            {/* ===============================================
-                HEADING
-                =============================================== */}
-
-            <div
-              className="
-                flex
-
-                items-center
-
-                gap-2
-              "
-            >
-              <span
-                className="
-                  h-2
-                  w-2
-
-                  rounded-full
-
-                  bg-brand
-
-                  shadow-[0_0_10px_rgba(230,0,0,0.4)]
-                "
-              />
-
-              <h4
-                className="
-                  font-display
-
-                  text-sm
-
-                  font-extrabold
-
-                  uppercase
-
-                  tracking-[0.14em]
-
-                  text-brand-deep
-                "
-              >
-                {
-                  content.navigationHeading
-                }
-              </h4>
-            </div>
-
-            {/* ===============================================
-                NAVIGATION
-                =============================================== */}
-
-            {visibleLinks.length >
-            0 ? (
-              <ul
-                className="
-                  mt-6
-
-                  grid
-
-                  grid-cols-2
-
-                  gap-x-6
-                  gap-y-3
-
-                  lg:grid-cols-1
-                "
-              >
-                {visibleLinks.map(
-                  (
-                    link
-                  ) => {
-                    const external =
-                      isExternalLink(
-                        link.href
-                      );
-
-                    return (
-                      <li
-                        key={
-                          link.id
-                        }
-                      >
-                        <a
-                          href={
-                            link.href
-                          }
-                          target={
-                            external
-                              ? "_blank"
-                              : undefined
-                          }
-                          rel={
-                            external
-                              ? "noopener noreferrer"
-                              : undefined
-                          }
-                          className="
-                            group/link
-
-                            inline-flex
-
-                            items-center
-
-                            gap-2
-
-                            text-sm
-
-                            font-medium
-
-                            text-slate-600
-
-                            transition-colors
-
-                            duration-300
-
-                            hover:text-brand
-                          "
-                        >
-                          <span
-                            className="
-                              h-1.5
-                              w-1.5
-
-                              rounded-full
-
-                              bg-black/15
-
-                              transition-all
-
-                              duration-300
-
-                              group-hover/link:scale-125
-
-                              group-hover/link:bg-brand
-                            "
-                          />
-
-                          {
-                            link.label
-                          }
-                        </a>
-                      </li>
-                    );
-                  }
-                )}
-              </ul>
-            ) : null}
-          </div>
-
-          {/* =================================================
-              CONTACT COLUMN
-              ================================================= */}
-
-          <div>
-            {/* ===============================================
-                HEADING
-                =============================================== */}
-
-            <div
-              className="
-                flex
-
-                items-center
-
-                gap-2
-              "
-            >
-              <span
-                className="
-                  h-2
-                  w-2
-
-                  rounded-full
-
-                  bg-brand
-
-                  shadow-[0_0_10px_rgba(230,0,0,0.4)]
-                "
-              />
-
-              <h4
-                className="
-                  font-display
-
-                  text-sm
-
-                  font-extrabold
-
-                  uppercase
-
-                  tracking-[0.14em]
-
-                  text-brand-deep
-                "
-              >
-                {
-                  content.contactHeading
-                }
-              </h4>
-            </div>
-
-            {/* ===============================================
-                CONTACT DETAILS
-                =============================================== */}
-
-            <div
-              className="
-                mt-6
-
-                space-y-3
-              "
-            >
-              {/* EMAIL */}
-
-              {content.email ? (
-                <a
-                  href={`mailto:${content.email}`}
-                  className="
-                    group/contact
-
-                    flex
-
-                    items-start
-
-                    gap-3
-
-                    rounded-xl
-
-                    border
-                    border-transparent
-
-                    p-2
-
-                    -m-2
-
-                    transition-all
-
-                    duration-300
-
-                    hover:border-brand/10
-
-                    hover:bg-white
-                  "
-                >
-                  <span
-                    className="
-                      grid
-
-                      h-8
-                      w-8
-
-                      shrink-0
-
-                      place-items-center
-
-                      rounded-lg
-
-                      bg-brand/[0.07]
-
-                      text-brand
-
-                      transition-all
-
-                      group-hover/contact:bg-brand
-
-                      group-hover/contact:text-white
-                    "
-                  >
-                    <Mail className="h-4 w-4" />
-                  </span>
-
-                  <span
-                    className="
-                      pt-1
-
-                      text-sm
-
-                      font-medium
-
-                      text-slate-600
-
-                      transition-colors
-
-                      group-hover/contact:text-brand
-                    "
-                  >
-                    {
-                      content.email
-                    }
-                  </span>
-                </a>
-              ) : null}
-
-              {/* PHONE */}
-
-              {content.phone ? (
-                <a
-                  href={`tel:${content.phone.replace(
-                    /[\s()-]/g,
-                    ""
-                  )}`}
-                  className="
-                    group/contact
-
-                    flex
-
-                    items-start
-
-                    gap-3
-
-                    rounded-xl
-
-                    border
-                    border-transparent
-
-                    p-2
-
-                    -m-2
-
-                    transition-all
-
-                    duration-300
-
-                    hover:border-brand/10
-
-                    hover:bg-white
-                  "
-                >
-                  <span
-                    className="
-                      grid
-
-                      h-8
-                      w-8
-
-                      shrink-0
-
-                      place-items-center
-
-                      rounded-lg
-
-                      bg-brand/[0.07]
-
-                      text-brand
-
-                      transition-all
-
-                      group-hover/contact:bg-brand
-
-                      group-hover/contact:text-white
-                    "
-                  >
-                    <Phone className="h-4 w-4" />
-                  </span>
-
-                  <span
-                    className="
-                      pt-1
-
-                      text-sm
-
-                      font-medium
-
-                      text-slate-600
-
-                      transition-colors
-
-                      group-hover/contact:text-brand
-                    "
-                  >
-                    {
-                      content.phone
-                    }
-                  </span>
-                </a>
-              ) : null}
-
-              {/* ADDRESS */}
-
-              {content.address ? (
-                <div
-                  className="
-                    flex
-
-                    items-start
-
-                    gap-3
-                  "
-                >
-                  <span
-                    className="
-                      grid
-
-                      h-8
-                      w-8
-
-                      shrink-0
-
-                      place-items-center
-
-                      rounded-lg
-
-                      bg-brand/[0.07]
-
-                      text-brand
-                    "
-                  >
-                    <MapPin className="h-4 w-4" />
-                  </span>
-
-                  <span
-                    className="
-                      pt-1
-
-                      text-sm
-
-                      font-medium
-
-                      leading-relaxed
-
-                      text-slate-600
-                    "
-                  >
-                    {
-                      content.address
-                    }
-                  </span>
-                </div>
-              ) : null}
-            </div>
-
-            {/* ===============================================
-                CTA
-                =============================================== */}
-
-            {content.ctaVisible ? (
-              <a
-                href={
-                  content.ctaHref
-                }
-                target={
-                  isExternalLink(
-                    content.ctaHref
-                  )
-                    ? "_blank"
-                    : undefined
-                }
-                rel={
-                  isExternalLink(
-                    content.ctaHref
-                  )
-                    ? "noopener noreferrer"
-                    : undefined
-                }
-                className="
-                  group/cta
-
-                  relative
-
-                  mt-7
-
-                  inline-flex
-
-                  items-center
-
-                  gap-2
-
-                  overflow-hidden
-
-                  rounded-xl
-
-                  bg-brand
-
-                  px-5
-                  py-3
-
-                  font-display
-
-                  text-xs
-
-                  font-bold
-
-                  uppercase
-
-                  tracking-widest
-
-                  text-white
-
-                  shadow-[0_14px_35px_-18px_rgba(230,0,0,0.72)]
-
-                  transition-all
-
-                  duration-300
-
-                  hover:-translate-y-0.5
-
-                  hover:bg-[#c90000]
-
-                  hover:shadow-[0_18px_40px_-18px_rgba(230,0,0,0.85)]
-                "
-              >
-                {/* CTA SHINE */}
-
-                <span
-                  aria-hidden="true"
-                  className="
-                    absolute
-
-                    -left-10
-                    top-0
-
-                    h-full
-                    w-8
-
-                    -skew-x-12
-
-                    bg-white/20
-
-                    transition-all
-
-                    duration-700
-
-                    group-hover/cta:left-[120%]
-                  "
-                />
-
-                <Zap
-                  className="
-                    relative
-
-                    h-4
-                    w-4
-                  "
-                />
-
-                <span className="relative">
-                  {
-                    content.ctaText
-                  }
-                </span>
+            <p>{content.description}</p>
+            {content.ctaVisible && (
+              <a href={content.ctaHref} className={styles.build} {...externalProps(content.ctaHref)}>
+                <Zap size={20} strokeWidth={1.8} aria-hidden="true" />
+                <span>{content.ctaText}</span>
               </a>
-            ) : null}
+            )}
           </div>
-        </div>
 
-        {/* ===================================================
-            BOTTOM BAR
-            =================================================== */}
+          <nav className={`${styles.block} ${styles.nav}`} aria-label="Footer navigation">
+            <h2>{content.navigationHeading}</h2>
+            <div className={styles.links}>
+              {navigation.map(({ href, label, Icon }) => (
+                <a key={href} href={href} {...externalProps(href)}>
+                  <Icon size={20} strokeWidth={1.8} aria-hidden="true" />
+                  <span>{label}</span>
+                </a>
+              ))}
+            </div>
+          </nav>
 
-        <div
-          className="
-            mt-14
-
-            flex
-
-            flex-col
-
-            items-center
-
-            justify-between
-
-            gap-5
-
-            border-t
-
-            border-black/[0.07]
-
-            pt-6
-
-            sm:flex-row
-          "
-        >
-          {/* COPYRIGHT */}
-
-          <p
-            className="
-              text-center
-
-              text-xs
-
-              font-medium
-
-              text-slate-500
-
-              sm:text-left
-            "
-          >
-            {
-              copyright
-            }
-          </p>
-
-          {/* ===============================================
-              BACK TO TOP
-              =============================================== */}
-
-          <a
-            href={
-              content.backToTopHref
-            }
-            target={
-              isExternalLink(
-                content.backToTopHref
-              )
-                ? "_blank"
-                : undefined
-            }
-            rel={
-              isExternalLink(
-                content.backToTopHref
-              )
-                ? "noopener noreferrer"
-                : undefined
-            }
-            className="
-              group/top
-
-              inline-flex
-
-              items-center
-
-              gap-2
-
-              rounded-lg
-
-              border
-              border-black/[0.07]
-
-              bg-white
-
-              px-3
-              py-2
-
-              text-[10px]
-
-              font-extrabold
-
-              uppercase
-
-              tracking-[0.14em]
-
-              text-slate-600
-
-              transition-all
-
-              duration-300
-
-              hover:border-brand
-
-              hover:bg-brand
-
-              hover:text-white
-
-              hover:shadow-[0_10px_25px_-16px_rgba(230,0,0,0.55)]
-            "
-          >
-            {
-              content.backToTopText
-            }
-
-            <ArrowUp
-              className="
-                h-4
-                w-4
-
-                transition-transform
-
-                duration-300
-
-                group-hover/top:-translate-y-1
-              "
-            />
-          </a>
+          <section className={`${styles.block} ${styles.contact}`} aria-labelledby="gx-footer-contact">
+            <h2 id="gx-footer-contact">{content.contactHeading}</h2>
+            <div className={styles.links}>
+              {content.email && (
+                <a href={`mailto:${content.email}`}>
+                  <Mail size={20} strokeWidth={1.8} aria-hidden="true" />
+                  <span>{content.email}</span>
+                </a>
+              )}
+              {content.phone && (
+                <a href={`tel:${content.phone.replace(/[\s()-]/g, "")}`}>
+                  <Phone size={20} strokeWidth={1.8} aria-hidden="true" />
+                  <span>{content.phone}</span>
+                </a>
+              )}
+              {socialLinks.map(social => <SocialLink key={social.id} social={social} />)}
+              {content.address && (
+                <div className={styles.address}>
+                  <MapPin size={20} strokeWidth={1.8} aria-hidden="true" />
+                  <span>{content.address}</span>
+                </div>
+              )}
+            </div>
+          </section>
         </div>
       </div>
 
-      {/* ===================================================
-          VERY BOTTOM RED LINE
-          =================================================== */}
-
-      <div
-        aria-hidden="true"
-        className="
-          absolute
-
-          bottom-0
-          left-1/2
-
-          h-[3px]
-          w-28
-
-          -translate-x-1/2
-
-          rounded-t-full
-
-          bg-brand
-        "
-      />
+      <div className={styles.legal}>
+        <div className={`${styles.shell} ${styles.bottom}`}>
+          <p>{copyright}</p>
+          <a href={content.backToTopHref} className={styles.top} {...externalProps(content.backToTopHref)}>
+            <span>{content.backToTopText}</span>
+            <ChevronsUp size={20} strokeWidth={1.8} aria-hidden="true" />
+          </a>
+        </div>
+      </div>
     </footer>
   );
 }

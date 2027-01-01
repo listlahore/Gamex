@@ -432,6 +432,7 @@ export async function CatalogueDetailPage({
       </main>
 
       <Footer
+        categories={chrome.categories}
         content={chrome.footer}
         links={chrome.footerLinks}
         socialLinks={chrome.footerSocialLinks}
