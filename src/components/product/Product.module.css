@@ -167,6 +167,38 @@
   border-right: 5px solid #e60000;
 }
 .kicker:hover { color: #821216; }
+.eyeline:has(.compare) { gap: 12px; flex-wrap: wrap; }
+.compare {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border: 1px solid #f6b6ba;
+  background: #fff3f4;
+  border-radius: 9px;
+  color: #bc0714;
+  font: 700 13px/18px Arial, sans-serif;
+  transition: background-color .16s, border-color .16s, color .16s;
+}
+.compare svg { width: 16px; height: 16px; stroke-width: 2.4; }
+.compare:hover { color: white; background: #cf0812; border-color: #cf0812; }
+.compare:focus-visible { outline: 2px solid #c4000e; outline-offset: 3px; }
+@media (max-width: 540px) {
+  .eyeline:has(.compare) { gap: 10px; }
+  .compare { font-size: 12px; padding: 7px 9px; gap: 5px; }
+  .compare .device { display: none; }
+}
+@media (max-width: 385px) {
+  .eyeline .compare + .share { font-size: 0; gap: 0; width: 26px; height: 34px; justify-content: center; }
+}
+@media (max-width: 369px) {
+  .eyeline:has(.compare) .kicker { font-size: 9px; letter-spacing: .65px; gap: 7px; }
+  .eyeline:has(.compare) { gap: 7px; }
+  .compare { padding-inline: 7px; }
+}
+@media print { .compare { display: none; } }
 .share { position: relative; gap: 7px; font-size: 13px; color: #555c68; padding: 4px 0; }
 .share:before { content: ''; position: absolute; inset: -6px; }
 .share svg { width: 16px; height: 16px; }

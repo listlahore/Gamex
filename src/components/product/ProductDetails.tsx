@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Cpu, Fan, Gauge, MemoryStick, Monitor, Package, RotateCcw, ShieldCheck, SlidersHorizontal, Truck, Zap } from "lucide-react";
+import { ArrowLeftRight, ArrowUpRight, Cpu, Fan, Gauge, MemoryStick, Monitor, Package, RotateCcw, ShieldCheck, SlidersHorizontal, Truck, Zap } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import type { CatalogueDetailItem, RelatedCatalogueItem } from "../CatalogueDetailPage";
 import { PhotoGallery } from "../PhotoGallery";
@@ -8,6 +8,7 @@ import { ASK_WARRANTY } from "@/lib/product-warranty";
 import { formatPrice } from "@/lib/price";
 import { createWhatsAppUrl } from "@/lib/whatsapp";
 import { DELIVERY_DAYS, DISPATCH_TEXT, MIN_DELIVERY_PKR, POLICY_PATH, RETURN_DAYS, type StockStatus } from "@/lib/gamex-commerce";
+import { comparisonKind } from "../comparison/category";
 import { ProductInfo, ShareProduct } from "./Controls";
 import { ProductImage } from "./ProductImage";
 import { highlights, readSpec } from "./specs";
@@ -31,6 +32,7 @@ export function ProductDetails({ item, related, stock, warranty, deliveryFee, sp
   const facts = highlights(fields);
   const photos = galleryImages(item.image, item.images);
   const price = formatPrice(item.price);
+  const comparison = comparisonKind(item.categoryHref);
 
   return (
     <div className={s.page}>
@@ -48,6 +50,17 @@ export function ProductDetails({ item, related, stock, warranty, deliveryFee, sp
           <>
             <div className={s.eyeline}>
               <Link className={s.kicker} href={item.categoryHref}>{item.categoryName}</Link>
+              {comparison && (
+                <Link
+                  className={s.compare}
+                  href={item.canonicalPath + "/compare"}
+                  prefetch={false}
+                  aria-label={"Compare " + comparison.toUpperCase()}
+                >
+                  <ArrowLeftRight aria-hidden="true" />
+                  <span>Compare<span className={s.device}> {comparison.toUpperCase()}</span></span>
+                </Link>
+              )}
               <ShareProduct title={item.name} url={url} />
             </div>
             <h1 id="product-title" className={s.title}>{item.name}</h1>
